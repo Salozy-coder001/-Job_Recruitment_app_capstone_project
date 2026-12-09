@@ -1,0 +1,229 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String   @id @default(cuid())
+  name             String
+  email            String   @unique
+  passwordHash     String
+  role             String   @default("JOB_SEEKER") // ADMIN | EMPLOYER | JOB_SEEKER
+  isCustomer       Boolean  @default(true)
+  isVendor         Boolean  @default(false)
+  activeSegment    String   @default("CUSTOMER") // CUSTOMER | VENDOR | ADMIN
+  status           String   @default("ACTIVE") // ACTIVE | SUSPENDED
+  emailVerified    Boolean  @default(true)
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  avatarUrl        String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  companyProfile     CompanyProfile?
+  jobSeekerProfile   JobSeekerProfile?
+  resumes            Resume[]
+  applications       Application[]
+  savedJobs          SavedJob[]
+  companyReviews     CompanyReview[]
+  employerInterviews Interview[]       @relation("EmployerInterviews")
+  seekerInterviews   Interview[]       @relation("SeekerInterviews")
+  notifications      Notification[]
+}
+
+model CompanyProfile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  industry           String   @default("Technology")
+  location           String   @default("Remote")
+  website            String?
+  description        String?
+  logoUrl            String?
+  verificationStatus String   @default("PENDING") // PENDING | VERIFIED | REJECTED
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  jobs    Job[]
+  reviews CompanyReview[]
+}
+
+model JobSeekerProfile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline           String   @default("Software Developer")
+  currentLevel       String   @default("Junior Developer")
+  targetLevel        String   @default("Full Stack Developer")
+  location           String   @default("Remote")
+  bio                String?
+  experienceYears    Int      @default(1)
+  educationLevel     String   @default("BACHELORS")
+  educationDetails   String?
+  experienceDetails  String?  // JSON array of { title, company, period, summary }
+  projectsDetails    String?  // JSON array of { name, stack, description, url }
+  certifications     String   @default("[]")
+  portfolioSlug      String?  @unique
+  videoIntroUrl      String?
+  videoIntroDuration Int?
+  atsScore           Int?
+  atsAnalysis        String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  userSkills UserSkill[]
+}
+
+model Skill {
+  id   String @id @default(cuid())
+  name String @unique
+
+  jobSkills  JobSkill[]
+  userSkills UserSkill[]
+}
+
+model UserSkill {
+  id                 String           @id @default(cuid())
+  jobSeekerProfileId String
+  jobSeekerProfile   JobSeekerProfile @relation(fields: [jobSeekerProfileId], references: [id], onDelete: Cascade)
+  skillId            String
+  skill              Skill            @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  proficiency        String           @default("INTERMEDIATE")
+
+  @@unique([jobSeekerProfileId, skillId])
+}
+
+model Job {
+  id                 String         @id @default(cuid())
+  companyId          String
+  company            CompanyProfile @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title              String
+  industry           String         @default("Software Engineering")
+  location           String
+  workMode           String         @default("HYBRID") // REMOTE | HYBRID | ONSITE
+  jobType            String         @default("FULL_TIME") // FULL_TIME | PART_TIME | CONTRACT | INTERNSHIP
+  experienceLevel    String         @default("MID") // ENTRY | MID | SENIOR
+  minExperienceYears Int            @default(1)
+  educationRequired  String         @default("BACHELORS")
+  salaryMin          Int?
+  salaryMax          Int?
+  currency           String         @default("USD")
+  description        String
+  requirements       String         @default("[]") // JSON array
+  benefits           String         @default("[]") // JSON array
+  status             String         @default("OPEN") // OPEN | CLOSED
+  moderationStatus   String         @default("APPROVED") // PENDING | APPROVED | REMOVED
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  jobSkills    JobSkill[]
+  applications Application[]
+  savedBy      SavedJob[]
+  interviews   Interview[]
+}
+
+model JobSkill {
+  id       String  @id @default(cuid())
+  jobId    String
+  job      Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  skillId  String
+  skill    Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  required Boolean @default(true)
+
+  @@unique([jobId, skillId])
+}
+
+model Resume {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName    String
+  fileUrl     String?
+  extractedText String?
+  atsScore    Int?
+  atsAnalysis String?
+  isPrimary   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Application {
+  id             String   @id @default(cuid())
+  jobId          String
+  job            Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumeId       String?
+  coverLetter    String?
+  status         String   @default("APPLIED") // APPLIED | UNDER_REVIEW | SHORTLISTED | INTERVIEW | ACCEPTED | REJECTED
+  matchScore     Int      @default(0)
+  matchBreakdown String   @default("{}")
+  anonymousMode  Boolean  @default(false)
+  timeline       String   @default("[]") // JSON array of { status, note, actor, timestamp }
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  interview Interview?
+
+  @@unique([jobId, userId])
+}
+
+model Interview {
+  id              String      @id @default(cuid())
+  applicationId   String      @unique
+  application     Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  jobId           String
+  job             Job         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  employerId      String
+  employer        User        @relation("EmployerInterviews", fields: [employerId], references: [id], onDelete: Cascade)
+  seekerId        String
+  seeker          User        @relation("SeekerInterviews", fields: [seekerId], references: [id], onDelete: Cascade)
+  scheduledAt     DateTime
+  durationMinutes Int         @default(45)
+  platform        String      @default("GOOGLE_MEET")
+  meetingLink     String
+  notes           String?
+  emailPreview    String?
+  status          String      @default("SCHEDULED") // SCHEDULED | RESCHEDULED | COMPLETED | CANCELLED
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("SYSTEM") // INTERVIEW | STATUS_UPDATE | APPLICATION | SYSTEM
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}
+
+model SavedJob {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, jobId])
+}
+
+model CompanyReview {
+  id        String         @id @default(cuid())
+  companyId String
+  company   CompanyProfile @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  pros      String
+  cons      String
+  createdAt DateTime       @default(now())
+}

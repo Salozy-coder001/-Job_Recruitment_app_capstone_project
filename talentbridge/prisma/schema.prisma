@@ -1,0 +1,143 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String   @id @default(cuid())
+  name            String
+  email           String   @unique
+  passwordHash    String
+  role            String   @default("CANDIDATE") // CANDIDATE | EMPLOYER
+  title           String?
+  location        String?
+  bio             String?
+  companyName     String?
+  companyWebsite  String?
+  companyVerified Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  candidateProfile   CandidateProfile?
+  postedJobs         Job[]              @relation("EmployerJobs")
+  applications       Application[]      @relation("CandidateApplications")
+  employerInterviews Interview[]        @relation("EmployerInterviews")
+  candidateInterviews Interview[]       @relation("CandidateInterviews")
+  notifications      Notification[]
+}
+
+model CandidateProfile {
+  id                  String   @id @default(cuid())
+  userId              String   @unique
+  user                User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline            String   @default("Software Developer")
+  targetRole          String   @default("Frontend Developer")
+  skills              String   @default("[]") // JSON string[]
+  experienceYears     Int      @default(0)
+  educationLevel      String   @default("BACHELORS") // HIGH_SCHOOL | ASSOCIATE | BACHELORS | MASTERS | PHD
+  certifications      String   @default("[]") // JSON string[]
+  resumeText          String?
+  resumeFileName      String?
+  resumeFileUrl       String?
+  atsScore            Int?
+  atsAnalysis         String?  // JSON { score, breakdown, matchedKeywords, missingKeywords, suggestions, targetRole }
+  videoIntroUrl       String?
+  videoIntroDuration  Int?
+  portfolioSlug       String?  @unique
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+}
+
+model Job {
+  id                 String   @id @default(cuid())
+  employerId         String
+  employer           User     @relation("EmployerJobs", fields: [employerId], references: [id], onDelete: Cascade)
+  title              String
+  companyName        String
+  location           String
+  workMode           String   @default("HYBRID") // REMOTE | HYBRID | ONSITE
+  employmentType     String   @default("FULL_TIME") // FULL_TIME | PART_TIME | CONTRACT | INTERNSHIP
+  salaryMin          Int?
+  salaryMax          Int?
+  currency           String   @default("USD")
+  description        String
+  requiredSkills     String   @default("[]") // JSON string[]
+  preferredSkills    String   @default("[]") // JSON string[]
+  minExperienceYears Int      @default(0)
+  educationRequired  String   @default("BACHELORS")
+  status             String   @default("OPEN") // OPEN | CLOSED
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  applications Application[]
+  interviews   Interview[]
+}
+
+model Application {
+  id                String   @id @default(cuid())
+  jobId             String
+  job               Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  candidateId       String
+  candidate         User     @relation("CandidateApplications", fields: [candidateId], references: [id], onDelete: Cascade)
+  status            String   @default("SUBMITTED") // SUBMITTED | VIEWED | UNDER_REVIEW | SHORTLISTED | INTERVIEW_SCHEDULED | OFFERED | REJECTED
+  matchScore        Int      @default(0)
+  matchBreakdown    String   @default("{}") // JSON { skillsScore, experienceScore, educationScore, certificationScore, matchedSkills, missingSkills }
+  coverNote         String?
+  resumeSnapshotUrl String?
+  videoSnapshotUrl  String?
+  anonymousMode     Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  events    ApplicationEvent[]
+  interview Interview?
+
+  @@unique([jobId, candidateId])
+}
+
+model ApplicationEvent {
+  id            String      @id @default(cuid())
+  applicationId String
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  stage         String
+  note          String
+  actorName     String
+  createdAt     DateTime    @default(now())
+}
+
+model Interview {
+  id              String      @id @default(cuid())
+  applicationId   String      @unique
+  application     Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  jobId           String
+  job             Job         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  employerId      String
+  employer        User        @relation("EmployerInterviews", fields: [employerId], references: [id], onDelete: Cascade)
+  candidateId     String
+  candidate       User        @relation("CandidateInterviews", fields: [candidateId], references: [id], onDelete: Cascade)
+  scheduledAt     DateTime
+  durationMinutes Int         @default(45)
+  platform        String      @default("GOOGLE_MEET") // GOOGLE_MEET | ZOOM | TEAMS | ONSITE
+  meetingLink     String
+  notes           String?
+  emailPreview    String?     // Simulated email notification payload for demonstration
+  status          String      @default("SCHEDULED") // SCHEDULED | COMPLETED | CANCELLED
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("SYSTEM") // INTERVIEW | STATUS_UPDATE | APPLICATION | SYSTEM
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    overflow-wrap: anywhere;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+}
+
+/* ==========================================================================
+   Android & Small Mobile Media Queries
+   Supports compact & entry-level Android devices down to 240px-360px widths
+   ========================================================================== */
+
+/* Standard small phones (< 640px) */
+@media (max-width: 639px) {
+  .min-h-screen {
+    min-height: 100dvh;
+  }
+
+  /* Prevent Android Chrome auto-zoom on narrow inputs while keeping layout tight */
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="number"],
+  input[type="date"],
+  input[type="time"],
+  input[type="url"],
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  table {
+    font-size: 0.75rem;
+  }
+
+  pre {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+}
+
+/* Compact Android devices (<= 380px, e.g. 320px-360px WVGA / Android Go phones) */
+@media (max-width: 380px) {
+  html {
+    font-size: 14.5px;
+  }
+
+  .max-w-7xl,
+  .max-w-5xl,
+  .max-w-4xl,
+  .max-w-3xl {
+    padding-left: 0.65rem;
+    padding-right: 0.65rem;
+  }
+
+  .p-8 {
+    padding: 1rem;
+  }
+
+  .p-6 {
+    padding: 0.875rem;
+  }
+
+  .p-5 {
+    padding: 0.75rem;
+  }
+
+  .text-4xl,
+  .text-5xl {
+    font-size: 1.65rem;
+    line-height: 1.18;
+  }
+
+  .text-3xl {
+    font-size: 1.4rem;
+    line-height: 1.22;
+  }
+
+  .text-2xl {
+    font-size: 1.2rem;
+    line-height: 1.25;
+  }
+
+  .gap-6 {
+    gap: 0.875rem;
+  }
+
+  .gap-4 {
+    gap: 0.625rem;
+  }
+
+  .tb-brand-subtitle {
+    display: none;
+  }
+}
+
+/* Smallest Android screens (<= 319px, e.g. 240px-319px QVGA / mini screens) */
+@media (max-width: 319px) {
+  html {
+    font-size: 13.5px;
+  }
+
+  .grid-cols-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tb-header-bar {
+    height: 3.25rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+  }
+
+  .tb-nav-scroller {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .tb-nav-scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tb-nav-scroller > a {
+    flex-shrink: 0;
+  }
+}
+
+/* Landscape mode on short Android phones (height <= 500px) */
+@media (max-height: 500px) and (orientation: landscape) {
+  .tb-modal-panel {
+    max-height: 92dvh;
+  }
+
+  .aspect-video {
+    max-height: 58dvh;
+  }
+}
+
+/* Touch screens (Android touch displays without hover) */
+@media (pointer: coarse) {
+  button.rounded-xl,
+  button.rounded-lg,
+  a.rounded-xl,
+  a.rounded-lg,
+  select {
+    min-height: 40px;
+  }
+}
+
+/* Respect low-end Android / Battery Saver reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Higher contrast fallback for budget TN/low-brightness Android displays */
+@media (prefers-contrast: more) {
+  .border-slate-200 {
+    border-color: #94a3b8;
+  }
+  .text-slate-500 {
+    color: #334155;
+  }
+}
