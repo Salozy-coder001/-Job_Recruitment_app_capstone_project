@@ -327,7 +327,7 @@ HTML, CSS, JavaScript, SQL, Git`;
     },
   });
 
-  const job3 = await prisma.job.create({
+  await prisma.job.create({
     data: {
       employerId: david.id,
       title: "Backend Platform Engineer",
@@ -375,7 +375,7 @@ HTML, CSS, JavaScript, SQL, Git`;
     },
   });
 
-  const job5 = await prisma.job.create({
+  await prisma.job.create({
     data: {
       employerId: sarah.id,
       title: "Junior Frontend Developer",
@@ -396,7 +396,7 @@ HTML, CSS, JavaScript, SQL, Git`;
     },
   });
 
-  const job6 = await prisma.job.create({
+  await prisma.job.create({
     data: {
       employerId: david.id,
       title: "Data & Analytics Engineer",
