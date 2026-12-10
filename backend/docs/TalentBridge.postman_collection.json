@@ -1,0 +1,136 @@
+{
+  "info": {
+    "name": "TalentBridge REST API",
+    "description": "Capstone Postman Collection covering Auth, Users, Companies, Jobs, Applications, Resumes, ATS, Interviews, Notifications, Recommendations, and Analytics.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "https://talentbridge-job-recruitment.vercel.app" },
+    { "key": "token", "value": "" },
+    { "key": "jobId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Test Candidate\",\n  \"email\": \"candidate@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"JOB_SEEKER\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Auth - Login",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"salome@talentbridge.dev\",\n  \"password\": \"Demo1234!\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Auth - Forgot Password",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{ \"email\": \"salome@talentbridge.dev\" }" },
+        "url": "{{baseUrl}}/api/auth/forgot-password"
+      }
+    },
+    {
+      "name": "Users - Get Profile",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/users/profile"
+      }
+    },
+    {
+      "name": "Companies - List Companies",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/companies" }
+    },
+    {
+      "name": "Jobs - Search & Filter",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/jobs?q=React&workMode=REMOTE&industry=Software"
+      }
+    },
+    {
+      "name": "Jobs - Create Job (Employer)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Backend Engineer\",\n  \"industry\": \"Software & Cloud AI\",\n  \"location\": \"Remote\",\n  \"workMode\": \"REMOTE\",\n  \"jobType\": \"FULL_TIME\",\n  \"experienceLevel\": \"MID\",\n  \"salaryMin\": 90000,\n  \"salaryMax\": 125000,\n  \"description\": \"Build scalable Node.js and MySQL APIs.\",\n  \"requiredSkills\": [\"Node.js\", \"Express\", \"SQL\"]\n}"
+        },
+        "url": "{{baseUrl}}/api/jobs"
+      }
+    },
+    {
+      "name": "ATS - Analyze Resume",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resumeText\": \"React TypeScript Node.js Express MySQL REST API Docker\",\n  \"targetRole\": \"Full Stack Developer\"\n}"
+        },
+        "url": "{{baseUrl}}/api/ats/analyze"
+      }
+    },
+    {
+      "name": "Applications - Apply For Job",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"jobId\": \"{{jobId}}\", \"coverLetter\": \"Excited to contribute!\" }"
+        },
+        "url": "{{baseUrl}}/api/applications"
+      }
+    },
+    {
+      "name": "Recommendations - Job Matches",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/recommendations/jobs"
+      }
+    },
+    {
+      "name": "Analytics - Employer",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/analytics/employer"
+      }
+    },
+    {
+      "name": "Analytics - Admin",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/analytics/admin"
+      }
+    }
+  ]
+}

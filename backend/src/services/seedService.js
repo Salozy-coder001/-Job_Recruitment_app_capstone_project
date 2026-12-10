@@ -11,8 +11,16 @@ async function upsertSkill(name) {
 }
 
 async function ensureOwnerAccount() {
-  const ownerEmail = "oziomasalomeonyia88@gmail.com";
-  const ownerHash = await bcrypt.hash("Amanda@10", 10);
+  const ownerEmail = String(process.env.OWNER_ADMIN_EMAIL || "")
+    .trim()
+    .toLowerCase();
+  const ownerPassword = String(process.env.OWNER_ADMIN_PASSWORD || "").trim();
+
+  if (!ownerEmail || !ownerPassword) {
+    return;
+  }
+
+  const ownerHash = await bcrypt.hash(ownerPassword, 10);
 
   const existing = await prisma.user.findUnique({
     where: { email: ownerEmail },

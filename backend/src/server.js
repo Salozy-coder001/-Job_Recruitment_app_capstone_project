@@ -87,7 +87,7 @@ app.use((err, _req, res, _next) => {
   res.status(status).json({ error: err.message || "Internal server error" });
 });
 
-if (!process.env.VERCEL) {
+if (!process.env.VERCEL && process.env.NODE_ENV !== "test") {
   ensureDatabaseSeeded()
     .then(() => {
       app.listen(config.port, () => {

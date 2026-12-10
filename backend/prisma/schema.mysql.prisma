@@ -1,0 +1,257 @@
+// MySQL-Ready Prisma Schema for TalentBridge
+// Usage:
+//   1. Set DATABASE_URL="mysql://USER:PASSWORD@HOST:3306/talentbridge" in backend/.env
+//   2. Run: npx prisma generate --schema=prisma/schema.mysql.prisma
+//   3. Run: npx prisma db push --schema=prisma/schema.mysql.prisma
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String    @id @default(cuid())
+  name             String
+  email            String    @unique
+  passwordHash     String
+  role             String    @default("JOB_SEEKER") // ADMIN | EMPLOYER | JOB_SEEKER
+  isCustomer       Boolean   @default(true)
+  isVendor         Boolean   @default(false)
+  activeSegment    String    @default("CUSTOMER") // CUSTOMER | VENDOR | ADMIN
+  status           String    @default("ACTIVE") // ACTIVE | SUSPENDED
+  emailVerified    Boolean   @default(true)
+  resetToken       String?
+  resetTokenExpiry DateTime?
+  avatarUrl        String?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  companyProfile     CompanyProfile?
+  jobSeekerProfile   JobSeekerProfile?
+  resumes            Resume[]
+  applications       Application[]
+  savedJobs          SavedJob[]
+  companyReviews     CompanyReview[]
+  employerInterviews Interview[]       @relation("EmployerInterviews")
+  seekerInterviews   Interview[]       @relation("SeekerInterviews")
+  notifications      Notification[]
+
+  @@map("users")
+}
+
+model CompanyProfile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  industry           String   @default("Technology")
+  location           String   @default("Remote")
+  website            String?
+  description        String?  @db.Text
+  logoUrl            String?
+  verificationStatus String   @default("PENDING") // PENDING | VERIFIED | REJECTED
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  jobs    Job[]
+  reviews CompanyReview[]
+
+  @@map("company_profiles")
+}
+
+model JobSeekerProfile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  headline           String   @default("Software Developer")
+  currentLevel       String   @default("Junior Developer")
+  targetLevel        String   @default("Full Stack Developer")
+  location           String   @default("Remote")
+  bio                String?  @db.Text
+  experienceYears    Int      @default(1)
+  educationLevel     String   @default("BACHELORS")
+  educationDetails   String?  @db.Text
+  experienceDetails  String?  @db.LongText
+  projectsDetails    String?  @db.LongText
+  certifications     String   @default("[]") @db.Text
+  portfolioSlug      String?  @unique
+  videoIntroUrl      String?
+  videoIntroDuration Int?
+  atsScore           Int?
+  atsAnalysis        String?  @db.LongText
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  userSkills UserSkill[]
+
+  @@map("job_seeker_profiles")
+}
+
+model Skill {
+  id   String @id @default(cuid())
+  name String @unique
+
+  jobSkills  JobSkill[]
+  userSkills UserSkill[]
+
+  @@map("skills")
+}
+
+model UserSkill {
+  id                 String           @id @default(cuid())
+  jobSeekerProfileId String
+  jobSeekerProfile   JobSeekerProfile @relation(fields: [jobSeekerProfileId], references: [id], onDelete: Cascade)
+  skillId            String
+  skill              Skill            @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  proficiency        String           @default("INTERMEDIATE")
+
+  @@unique([jobSeekerProfileId, skillId])
+  @@map("user_skills")
+}
+
+model Job {
+  id                 String         @id @default(cuid())
+  companyId          String
+  company            CompanyProfile @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  title              String
+  industry           String         @default("Software Engineering")
+  location           String
+  workMode           String         @default("HYBRID") // REMOTE | HYBRID | ONSITE
+  jobType            String         @default("FULL_TIME") // FULL_TIME | PART_TIME | CONTRACT | INTERNSHIP
+  experienceLevel    String         @default("MID") // ENTRY | MID | SENIOR
+  minExperienceYears Int            @default(1)
+  educationRequired  String         @default("BACHELORS")
+  salaryMin          Int?
+  salaryMax          Int?
+  currency           String         @default("USD")
+  description        String         @db.LongText
+  requirements       String         @default("[]") @db.LongText
+  benefits           String         @default("[]") @db.LongText
+  status             String         @default("OPEN") // OPEN | CLOSED
+  moderationStatus   String         @default("APPROVED") // PENDING | APPROVED | REMOVED
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  jobSkills    JobSkill[]
+  applications Application[]
+  savedBy      SavedJob[]
+  interviews   Interview[]
+
+  @@map("jobs")
+}
+
+model JobSkill {
+  id       String  @id @default(cuid())
+  jobId    String
+  job      Job     @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  skillId  String
+  skill    Skill   @relation(fields: [skillId], references: [id], onDelete: Cascade)
+  required Boolean @default(true)
+
+  @@unique([jobId, skillId])
+  @@map("job_skills")
+}
+
+model Resume {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fileName      String
+  fileUrl       String?
+  extractedText String?  @db.LongText
+  atsScore      Int?
+  atsAnalysis   String?  @db.LongText
+  isPrimary     Boolean  @default(true)
+  createdAt     DateTime @default(now())
+
+  @@map("resumes")
+}
+
+model Application {
+  id             String   @id @default(cuid())
+  jobId          String
+  job            Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumeId       String?
+  coverLetter    String?  @db.Text
+  status         String   @default("APPLIED")
+  matchScore     Int      @default(0)
+  matchBreakdown String   @default("{}") @db.Text
+  anonymousMode  Boolean  @default(false)
+  timeline       String   @default("[]") @db.LongText
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  interview Interview?
+
+  @@unique([jobId, userId])
+  @@map("applications")
+}
+
+model Interview {
+  id              String      @id @default(cuid())
+  applicationId   String      @unique
+  application     Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+  jobId           String
+  job             Job         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  employerId      String
+  employer        User        @relation("EmployerInterviews", fields: [employerId], references: [id], onDelete: Cascade)
+  seekerId        String
+  seeker          User        @relation("SeekerInterviews", fields: [seekerId], references: [id], onDelete: Cascade)
+  scheduledAt     DateTime
+  durationMinutes Int         @default(45)
+  platform        String      @default("GOOGLE_MEET")
+  meetingLink     String
+  notes           String?     @db.Text
+  emailPreview    String?     @db.Text
+  status          String      @default("SCHEDULED")
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  @@map("interviews")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String   @db.Text
+  type      String   @default("SYSTEM")
+  link      String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@map("notifications")
+}
+
+model SavedJob {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, jobId])
+  @@map("saved_jobs")
+}
+
+model CompanyReview {
+  id        String         @id @default(cuid())
+  companyId String
+  company   CompanyProfile @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  pros      String         @db.Text
+  cons      String         @db.Text
+  createdAt DateTime       @default(now())
+
+  @@map("company_reviews")
+}
