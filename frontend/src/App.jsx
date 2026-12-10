@@ -9,6 +9,7 @@ import { JobsPage } from "./pages/JobsPage";
 import { JobDetailsPage } from "./pages/JobDetailsPage";
 import { PortfolioPage } from "./pages/PortfolioPage";
 import { LoginPage } from "./pages/LoginPage";
+import { PortalLoginPage } from "./pages/PortalLoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { ForgotPasswordPage } from "./pages/ForgotPasswordPage";
 
@@ -41,6 +42,9 @@ export default function App() {
           <Route path="/jobs/:id" element={<JobDetailsPage />} />
           <Route path="/portfolio/:slug" element={<PortfolioPage />} />
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/seeker-portal" element={<PortalLoginPage portal="SEEKER" />} />
+          <Route path="/employer-portal" element={<PortalLoginPage portal="EMPLOYER" />} />
+          <Route path="/tb-admin-access" element={<PortalLoginPage portal="ADMIN" />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/seeker/resume" element={<SeekerResumeAtsPage />} />

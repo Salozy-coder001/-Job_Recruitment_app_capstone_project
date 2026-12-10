@@ -15,7 +15,13 @@ export function ProtectedRoute({ segment, roles, children }) {
   }
 
   if (!user) {
-    return <Navigate to="/login" replace />;
+    const loginTarget =
+      segment === "VENDOR"
+        ? "/employer-portal"
+        : segment === "CUSTOMER"
+          ? "/seeker-portal"
+          : "/login";
+    return <Navigate to={loginTarget} replace />;
   }
 
   if (segment === "CUSTOMER" && !segments.customer) {

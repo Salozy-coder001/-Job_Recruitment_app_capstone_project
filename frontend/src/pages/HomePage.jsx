@@ -125,17 +125,33 @@ export function HomePage() {
                 </button>
               </form>
 
-              {/* 1-Click Demo Bar */}
-              <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-4 shadow-2xs">
-                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              {/* Portal Entry & Instant Capstone Demos */}
+              <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-4 shadow-2xs space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Instant 1-Click Capstone Demo Portals
+                    Dedicated Role Portals &amp; Live Demos
                   </p>
                   <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
                     Live Database Connected
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2.5">
+                  <Link
+                    to="/seeker-portal"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-[#464feb] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#3840d6] transition-colors"
+                  >
+                    <UserCheck className="h-3.5 w-3.5" />
+                    Job Seeker Portal
+                  </Link>
+
+                  <Link
+                    to="/employer-portal"
+                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors"
+                  >
+                    <Building2 className="h-3.5 w-3.5" />
+                    Employer Portal
+                  </Link>
+
                   <button
                     type="button"
                     disabled={demoLoading !== null}
@@ -147,7 +163,7 @@ export function HomePage() {
                     ) : (
                       <UserCheck className="h-3.5 w-3.5 text-[#464feb]" />
                     )}
-                    Job Seeker (Salome)
+                    Demo Seeker
                   </button>
 
                   <button
@@ -161,21 +177,7 @@ export function HomePage() {
                     ) : (
                       <Building2 className="h-3.5 w-3.5 text-emerald-600" />
                     )}
-                    Employer (TechNova Labs)
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={demoLoading !== null}
-                    onClick={() => quickLogin("admin@talentbridge.io", "/admin")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/40 px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-amber-600 hover:bg-white hover:text-amber-700 transition-colors"
-                  >
-                    {demoLoading === "admin@talentbridge.io" ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <ShieldCheck className="h-3.5 w-3.5 text-amber-600" />
-                    )}
-                    Platform Admin
+                    Demo Employer
                   </button>
                 </div>
               </div>

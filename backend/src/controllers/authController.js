@@ -166,8 +166,9 @@ export async function register(req, res) {
 export async function login(req, res) {
   try {
     await ensureDatabaseSeeded();
-    const { email, password } = req.body;
+    const { email, password, portal } = req.body;
     const cleanEmail = String(email || "").trim().toLowerCase();
+    const requestedPortal = String(portal || "").trim().toUpperCase();
 
     if (!cleanEmail || !password) {
       return res
@@ -175,7 +176,7 @@ export async function login(req, res) {
         .json({ error: "Email and password are required." });
     }
 
-    const user = await prisma.user.findUnique({
+    let user = await prisma.user.findUnique({
       where: { email: cleanEmail },
       include: {
         companyProfile: true,
@@ -198,6 +199,50 @@ export async function login(req, res) {
     const valid = await bcrypt.compare(String(password), user.passwordHash);
     if (!valid) {
       return res.status(401).json({ error: "Invalid email or password." });
+    }
+
+    const segments = getUserSegments(user);
+    let targetSegment = null;
+
+    if (requestedPortal === "ADMIN") {
+      if (!segments.admin) {
+        return res.status(403).json({
+          error: "Access denied. This link is restricted to Admin accounts.",
+        });
+      }
+      targetSegment = "ADMIN";
+    } else if (requestedPortal === "EMPLOYER" || requestedPortal === "VENDOR") {
+      if (!segments.vendor) {
+        return res.status(403).json({
+          error:
+            "Access denied. This portal is for Employer accounts. Use the Job Seeker portal or activate Employer mode.",
+        });
+      }
+      targetSegment = "VENDOR";
+    } else if (requestedPortal === "SEEKER" || requestedPortal === "CUSTOMER") {
+      if (!segments.customer) {
+        return res.status(403).json({
+          error:
+            "This account does not use the Job Seeker portal. Please sign in via your dedicated Employer or Admin link.",
+        });
+      }
+      targetSegment = "CUSTOMER";
+    } else if (segments.admin && user.activeSegment === "VENDOR" && segments.vendor) {
+      // Keep current segment or default Admin sign-in safely
+      targetSegment = "VENDOR";
+    }
+
+    if (targetSegment && user.activeSegment !== targetSegment) {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: { activeSegment: targetSegment },
+        include: {
+          companyProfile: true,
+          jobSeekerProfile: {
+            include: { userSkills: { include: { skill: true } } },
+          },
+        },
+      });
     }
 
     const token = signToken(user);

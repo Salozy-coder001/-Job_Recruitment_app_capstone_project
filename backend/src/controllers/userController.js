@@ -180,10 +180,15 @@ export async function switchSegment(req, res) {
     const requested = String(req.body.segment || "").toUpperCase();
     const segments = getUserSegments(req.user);
 
-    if (requested !== "CUSTOMER" && requested !== "VENDOR") {
+    if (!["CUSTOMER", "VENDOR", "ADMIN"].includes(requested)) {
       return res
         .status(400)
-        .json({ error: "Segment must be CUSTOMER or VENDOR." });
+        .json({ error: "Segment must be CUSTOMER, VENDOR, or ADMIN." });
+    }
+    if (requested === "ADMIN" && !segments.admin) {
+      return res
+        .status(403)
+        .json({ error: "Admin segment is restricted to Admin accounts." });
     }
     if (requested === "CUSTOMER" && !segments.customer) {
       return res

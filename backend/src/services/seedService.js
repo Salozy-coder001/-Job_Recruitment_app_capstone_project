@@ -10,9 +10,111 @@ async function upsertSkill(name) {
   });
 }
 
+async function ensureOwnerAccount() {
+  const ownerEmail = "oziomasalomeonyia88@gmail.com";
+  const ownerHash = await bcrypt.hash("Amanda@10", 10);
+
+  const existing = await prisma.user.findUnique({
+    where: { email: ownerEmail },
+    include: { companyProfile: true },
+  });
+
+  let owner;
+  if (!existing) {
+    owner = await prisma.user.create({
+      data: {
+        name: "Ozioma Salome Onyia",
+        email: ownerEmail,
+        passwordHash: ownerHash,
+        role: "ADMIN",
+        isCustomer: false,
+        isVendor: true,
+        activeSegment: "ADMIN",
+        status: "ACTIVE",
+        emailVerified: true,
+      },
+    });
+  } else {
+    owner = await prisma.user.update({
+      where: { id: existing.id },
+      data: {
+        passwordHash: ownerHash,
+        role: "ADMIN",
+        isVendor: true,
+        status: "ACTIVE",
+        emailVerified: true,
+      },
+    });
+  }
+
+  let company = existing?.companyProfile;
+  if (!company) {
+    company = await prisma.companyProfile.create({
+      data: {
+        userId: owner.id,
+        name: "Salome Executive Partners",
+        industry: "Software & Cloud AI",
+        location: "Lagos / Remote",
+        website: "https://talentbridge-job-recruitment.vercel.app",
+        description:
+          "Executive Employer workspace powering leadership and full-stack hiring on TalentBridge.",
+        verificationStatus: "VERIFIED",
+      },
+    });
+  }
+
+  const companyJobs = await prisma.job.count({
+    where: { companyId: company.id },
+  });
+  if (companyJobs === 0) {
+    const reactSkill = await upsertSkill("React");
+    const nodeSkill = await upsertSkill("Node.js");
+    const tsSkill = await upsertSkill("TypeScript");
+
+    await prisma.job.create({
+      data: {
+        companyId: company.id,
+        title: "Senior Full Stack Product Engineer",
+        industry: "Software & Cloud AI",
+        location: "Lagos / Remote",
+        workMode: "REMOTE",
+        jobType: "FULL_TIME",
+        experienceLevel: "SENIOR",
+        minExperienceYears: 3,
+        educationRequired: "BACHELORS",
+        salaryMin: 115000,
+        salaryMax: 155000,
+        currency: "USD",
+        description:
+          "Lead end-to-end delivery of enterprise SaaS workflows across React, Node.js, and cloud infrastructure.",
+        requirements: JSON.stringify([
+          "3+ years building React and Node.js applications",
+          "Strong REST API design and relational database experience",
+          "Comfort owning architecture, CI/CD, and code quality",
+        ]),
+        benefits: JSON.stringify([
+          "Remote-first flexibility",
+          "Comprehensive health coverage",
+          "Annual learning & hardware stipend",
+        ]),
+        status: "OPEN",
+        moderationStatus: "APPROVED",
+        jobSkills: {
+          create: [
+            { skillId: reactSkill.id, required: true },
+            { skillId: nodeSkill.id, required: true },
+            { skillId: tsSkill.id, required: false },
+          ],
+        },
+      },
+    });
+  }
+}
+
 export async function ensureDatabaseSeeded() {
+  await ensureOwnerAccount();
   const count = await prisma.user.count();
-  if (count > 0) return;
+  if (count > 1) return;
 
   const passwordHash = await bcrypt.hash("Demo1234!", 10);
 

@@ -66,17 +66,21 @@ export function Navbar() {
 
   const isOnVendorRoute = location.pathname.startsWith("/employer");
   const isOnCustomerRoute = location.pathname.startsWith("/seeker");
-  const currentViewSegment = isOnVendorRoute
-    ? "VENDOR"
-    : isOnCustomerRoute
-      ? "CUSTOMER"
-      : activeSegment;
+  const isOnAdminRoute = location.pathname.startsWith("/admin");
+  const currentViewSegment = isOnAdminRoute
+    ? "ADMIN"
+    : isOnVendorRoute
+      ? "VENDOR"
+      : isOnCustomerRoute
+        ? "CUSTOMER"
+        : activeSegment;
 
-  const dashboardPath = segments.admin
-    ? "/admin"
-    : currentViewSegment === "VENDOR" && segments.vendor
+  const dashboardPath =
+    currentViewSegment === "VENDOR" && segments.vendor
       ? "/employer"
-      : "/seeker";
+      : segments.admin
+        ? "/admin"
+        : "/seeker";
 
   return (
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -119,17 +123,36 @@ export function Navbar() {
             })}
 
             {user && segments.admin && (
-              <Link
-                to="/admin"
-                className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                  location.pathname.startsWith("/admin")
-                    ? "bg-[#464feb]/10 text-[#464feb]"
-                    : "text-slate-700 hover:bg-slate-100"
-                }`}
-              >
-                <LayoutDashboard className="h-4 w-4" />
-                Admin Console
-              </Link>
+              <div className="ml-1 inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-100 p-0.5">
+                <button
+                  type="button"
+                  disabled={switching}
+                  onClick={() => handleSwitchSegment("ADMIN", "/admin")}
+                  className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                    currentViewSegment === "ADMIN"
+                      ? "bg-white text-[#464feb] shadow-2xs"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <LayoutDashboard className="h-3.5 w-3.5" />
+                  Admin Console
+                </button>
+                {segments.vendor && (
+                  <button
+                    type="button"
+                    disabled={switching}
+                    onClick={() => handleSwitchSegment("VENDOR", "/employer")}
+                    className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                      currentViewSegment === "VENDOR"
+                        ? "bg-white text-emerald-700 shadow-2xs"
+                        : "text-slate-600 hover:text-slate-900"
+                    }`}
+                  >
+                    <Building2 className="h-3.5 w-3.5" />
+                    Employer Hub
+                  </button>
+                )}
+              </div>
             )}
 
             {user && !segments.admin && segments.customer && segments.vendor && (
@@ -315,14 +338,34 @@ export function Navbar() {
           {user ? (
             <>
               {segments.admin ? (
-                <Link
-                  to="/admin"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[#464feb]"
-                >
-                  <LayoutDashboard className="h-4 w-4" />
-                  Admin Console
-                </Link>
+                <div className="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSwitchSegment("ADMIN", "/admin")}
+                    className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${
+                      currentViewSegment === "ADMIN"
+                        ? "bg-[#464feb] text-white"
+                        : "text-slate-700 hover:bg-white"
+                    }`}
+                  >
+                    <LayoutDashboard className="h-4 w-4" />
+                    Admin Console
+                  </button>
+                  {segments.vendor && (
+                    <button
+                      type="button"
+                      onClick={() => handleSwitchSegment("VENDOR", "/employer")}
+                      className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold ${
+                        currentViewSegment === "VENDOR"
+                          ? "bg-emerald-600 text-white"
+                          : "text-slate-700 hover:bg-white"
+                      }`}
+                    >
+                      <Building2 className="h-4 w-4" />
+                      Employer Hub
+                    </button>
+                  )}
+                </div>
               ) : (
                 <div className="space-y-1 rounded-xl border border-slate-200 bg-slate-50 p-2">
                   <p className="px-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">

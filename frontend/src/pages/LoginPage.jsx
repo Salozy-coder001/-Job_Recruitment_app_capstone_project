@@ -43,7 +43,7 @@ export function LoginPage() {
               Sign In to TalentBridge
             </h1>
             <p className="mt-1 text-center text-xs text-slate-500">
-              Job Seeker, Employer, or Admin access
+              Job Seeker &amp; Employer Portal Sign In
             </p>
 
             {error && (
@@ -119,8 +119,27 @@ export function LoginPage() {
             </p>
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2">
+          <div className="rounded-2xl border border-slate-200 bg-white p-5 space-y-2.5">
             <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Dedicated Sign-In Portals
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <Link
+                to="/seeker-portal"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/40 px-3 py-2 text-xs font-semibold text-[#464feb] hover:bg-indigo-50"
+              >
+                <UserCheck className="h-4 w-4" />
+                Job Seeker Link
+              </Link>
+              <Link
+                to="/employer-portal"
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50"
+              >
+                <Building2 className="h-4 w-4" />
+                Employer Link
+              </Link>
+            </div>
+            <p className="pt-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">
               1-Click Demo Logins (Password: Demo1234!)
             </p>
             <button
@@ -144,17 +163,6 @@ export function LoginPage() {
                 Employer · Sarah Chen (TechNova)
               </span>
               <span className="text-emerald-700 font-semibold">Login →</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => doLogin("admin@talentbridge.io", "Demo1234!")}
-              className="w-full flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-left text-xs hover:border-amber-600"
-            >
-              <span className="flex items-center gap-2 font-semibold text-slate-900">
-                <ShieldCheck className="h-4 w-4 text-amber-600" />
-                Admin · Platform Console
-              </span>
-              <span className="text-amber-700 font-semibold">Login →</span>
             </button>
           </div>
         </div>

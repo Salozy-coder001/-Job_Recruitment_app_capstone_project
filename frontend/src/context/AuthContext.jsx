@@ -45,10 +45,14 @@ export function AuthProvider({ children }) {
     refreshUser();
   }, [refreshUser]);
 
-  async function login(email, password) {
+  async function login(email, password, portal) {
     const data = await apiRequest("/api/auth/login", {
       method: "POST",
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({
+        email,
+        password,
+        ...(portal ? { portal } : {}),
+      }),
     });
     setToken(data.token);
     setUser(data.user);
