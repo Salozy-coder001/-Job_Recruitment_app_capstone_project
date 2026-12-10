@@ -82,9 +82,13 @@ export function Navbar() {
     <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
       <div className="tb-header-bar mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-4 md:gap-8">
-          <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5">
-            <div className="flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center rounded-xl bg-[#464feb] text-white shadow-sm">
-              <Sparkles className="h-4 w-4 sm:h-5 sm:w-5" />
+          <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5 group">
+            <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-indigo-200/80 bg-slate-900 shadow-xs ring-2 ring-[#464feb]/15">
+              <img
+                src="/brand-logo.jpg"
+                alt="TalentBridge Logo"
+                className="h-full w-full object-cover object-[center_20%] scale-125 transition-transform duration-300 group-hover:scale-130"
+              />
             </div>
             <div className="min-w-0">
               <span className="block truncate text-base sm:text-lg font-bold tracking-tight text-slate-900 leading-none">

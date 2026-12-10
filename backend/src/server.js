@@ -17,10 +17,30 @@ import recommendationRoutes from "./routes/recommendationRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 
 const app = express();
+app.set("trust proxy", 1);
+
+const allowedOrigins = [
+  config.frontendUrl,
+  process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : null,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : null,
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+].filter(Boolean);
 
 app.use(
   cors({
-    origin: [config.frontendUrl, "http://localhost:5173", "http://127.0.0.1:5173"],
+    origin(origin, callback) {
+      if (
+        !origin ||
+        allowedOrigins.includes(origin) ||
+        origin.endsWith(".vercel.app")
+      ) {
+        return callback(null, true);
+      }
+      return callback(null, false);
+    },
     credentials: true,
   })
 );
@@ -28,6 +48,7 @@ app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 app.use("/uploads/logos", express.static(getUploadsSubdir("logos")));
 app.use("/uploads/videos", express.static(getUploadsSubdir("videos")));
+app.use("/uploads/resumes", express.static(getUploadsSubdir("resumes")));
 
 let seedPromise = null;
 app.use("/api", async (_req, _res, next) => {

@@ -67,32 +67,44 @@ export function HomePage() {
 
   return (
     <MainLayout>
-      {/* Hero */}
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
+      {/* Executive Investor-Ready Hero */}
+      <section className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-b from-slate-50 via-white to-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-28 right-0 h-96 w-96 rounded-full bg-indigo-100/60 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -bottom-24 -left-16 h-80 w-80 rounded-full bg-sky-100/50 blur-3xl"
+        />
+
+        <div className="relative mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <div className="grid gap-10 lg:grid-cols-12 lg:items-center">
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-[#464feb]/20 bg-[#464feb]/5 px-3.5 py-1.5 text-xs font-semibold text-[#464feb]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#464feb]/20 bg-white px-3.5 py-1.5 text-xs font-semibold text-[#464feb] shadow-2xs">
                 <Sparkles className="h-3.5 w-3.5" />
-                TalentBridge AI Career &amp; Recruitment Ecosystem
+                Enterprise Talent Intelligence &amp; Recruitment Ecosystem
               </div>
 
-              <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl leading-[1.1]">
-                Beyond a job board.{" "}
-                <span className="text-[#464feb]">AI-powered hiring</span> built
-                for real talent.
+              <h1 className="text-3xl font-extrabold tracking-tight text-slate-950 sm:text-5xl leading-[1.08]">
+                Hire Smarter. Advance Faster.{" "}
+                <span className="bg-gradient-to-r from-[#464feb] to-indigo-500 bg-clip-text text-transparent">
+                  AI-Verified Talent Matching
+                </span>
+                .
               </h1>
 
-              <p className="max-w-2xl text-base sm:text-lg text-slate-600">
-                Analyze resumes with AI ATS scoring, rank applicants automatically,
-                practice mock interviews, generate career roadmaps, and track
-                every application in real time.
+              <p className="max-w-2xl text-base sm:text-lg text-slate-600 leading-relaxed">
+                TalentBridge unites Job Seekers, Employers, and Platform Governance
+                in one full-stack ecosystem—featuring deterministic ATS resume
+                scoring, weighted candidate ranking, live pipeline tracking,
+                video introductions, and mock interview coaching.
               </p>
 
               {/* Search Bar */}
               <form
                 onSubmit={handleSearch}
-                className="flex flex-col sm:flex-row gap-2.5 rounded-2xl border border-slate-200 bg-slate-50 p-2 shadow-xs"
+                className="flex flex-col sm:flex-row gap-2.5 rounded-2xl border border-slate-200/90 bg-white p-2 shadow-sm"
               >
                 <div className="relative flex-1">
                   <Search className="absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
@@ -101,12 +113,12 @@ export function HomePage() {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search roles, skills (React, Node.js, SQL), or companies..."
-                    className="w-full rounded-xl bg-white py-2.5 pl-10 pr-3 text-sm text-slate-900 focus:outline-none"
+                    className="w-full rounded-xl bg-slate-50/70 py-2.5 pl-10 pr-3 text-sm text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#464feb]/20"
                   />
                 </div>
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#464feb] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#3840d6]"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#464feb] px-5 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-[#3840d6] transition-colors"
                 >
                   Search Jobs
                   <ArrowRight className="h-4 w-4" />
@@ -114,16 +126,21 @@ export function HomePage() {
               </form>
 
               {/* 1-Click Demo Bar */}
-              <div className="rounded-2xl border border-slate-200 bg-slate-50/80 p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-2.5">
-                  Instant 1-Click Capstone Demo Portals
-                </p>
+              <div className="rounded-2xl border border-slate-200/90 bg-white/90 p-4 shadow-2xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                    Instant 1-Click Capstone Demo Portals
+                  </p>
+                  <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5">
+                    Live Database Connected
+                  </span>
+                </div>
                 <div className="flex flex-wrap gap-2.5">
                   <button
                     type="button"
                     disabled={demoLoading !== null}
                     onClick={() => quickLogin("salome@talentbridge.dev", "/seeker")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-[#464feb] hover:text-[#464feb]"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50/40 px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-[#464feb] hover:bg-white hover:text-[#464feb] transition-colors"
                   >
                     {demoLoading === "salome@talentbridge.dev" ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -137,7 +154,7 @@ export function HomePage() {
                     type="button"
                     disabled={demoLoading !== null}
                     onClick={() => quickLogin("employer@technova.io", "/employer")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-emerald-600 hover:text-emerald-700"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 bg-emerald-50/40 px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-emerald-600 hover:bg-white hover:text-emerald-700 transition-colors"
                   >
                     {demoLoading === "employer@technova.io" ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -151,7 +168,7 @@ export function HomePage() {
                     type="button"
                     disabled={demoLoading !== null}
                     onClick={() => quickLogin("admin@talentbridge.io", "/admin")}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-amber-600 hover:text-amber-700"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-amber-200 bg-amber-50/40 px-3.5 py-2 text-xs font-semibold text-slate-800 hover:border-amber-600 hover:bg-white hover:text-amber-700 transition-colors"
                   >
                     {demoLoading === "admin@talentbridge.io" ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -164,23 +181,91 @@ export function HomePage() {
               </div>
             </div>
 
-            <div className="lg:col-span-5 grid grid-cols-2 gap-3">
-              {highlights.map((h) => {
-                const Icon = h.icon;
-                return (
-                  <div
-                    key={h.title}
-                    className="rounded-2xl border border-slate-200 bg-slate-50/60 p-4"
-                  >
-                    <Icon className="h-5 w-5 text-[#464feb] mb-2" />
+            {/* Executive Portrait + Platform Readiness Showcase */}
+            <div className="lg:col-span-5 space-y-4">
+              <div className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 text-white shadow-xl">
+                <div className="relative h-56 sm:h-64 w-full overflow-hidden">
+                  <img
+                    src="/brand-logo.jpg"
+                    alt="TalentBridge Executive Leadership"
+                    className="h-full w-full object-cover object-[center_18%] scale-125"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent" />
+                  <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-100 border border-white/15">
+                        TalentBridge Executive Suite
+                      </span>
+                      <p className="mt-1.5 text-base font-bold text-white">
+                        Full-Stack ATS &amp; Career Intelligence
+                      </p>
+                    </div>
+                    <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1.5 text-right backdrop-blur-md">
+                      <p className="text-[10px] font-semibold uppercase text-emerald-200">
+                        Match Engine
+                      </p>
+                      <p className="text-sm font-extrabold text-white">0–100 ATS</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-3 divide-x divide-slate-800 border-t border-slate-800 bg-slate-950/95 px-2 py-3.5 text-center">
+                  <div>
+                    <p className="text-lg font-extrabold text-white">3</p>
+                    <p className="text-[11px] text-slate-400">RBAC Portals</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-extrabold text-indigo-300">11</p>
+                    <p className="text-[11px] text-slate-400">REST Modules</p>
+                  </div>
+                  <div>
+                    <p className="text-lg font-extrabold text-emerald-300">13</p>
+                    <p className="text-[11px] text-slate-400">Prisma Models</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                {highlights.slice(0, 4).map((h) => {
+                  const Icon = h.icon;
+                  return (
+                    <div
+                      key={h.title}
+                      className="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-2xs"
+                    >
+                      <Icon className="h-4 w-4 text-[#464feb] mb-1.5" />
+                      <h3 className="text-xs font-bold text-slate-900">{h.title}</h3>
+                      <p className="mt-0.5 text-[11px] text-slate-600 leading-snug">
+                        {h.desc}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          {/* Full 8-Capability Strip */}
+          <div className="mt-10 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {highlights.slice(4).map((h) => {
+              const Icon = h.icon;
+              return (
+                <div
+                  key={h.title}
+                  className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs"
+                >
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-[#464feb]">
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div>
                     <h3 className="text-xs font-bold text-slate-900">{h.title}</h3>
-                    <p className="mt-1 text-[11px] text-slate-600 leading-relaxed">
+                    <p className="mt-0.5 text-[11px] text-slate-600 leading-relaxed">
                       {h.desc}
                     </p>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>

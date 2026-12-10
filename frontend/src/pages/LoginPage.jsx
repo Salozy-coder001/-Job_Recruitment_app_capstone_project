@@ -32,6 +32,13 @@ export function LoginPage() {
       <div className="flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md space-y-5">
           <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
+            <div className="mx-auto mb-3 h-14 w-14 overflow-hidden rounded-2xl border border-indigo-200/80 shadow-sm ring-4 ring-[#464feb]/10">
+              <img
+                src="/brand-logo.jpg"
+                alt="TalentBridge"
+                className="h-full w-full object-cover object-[center_20%] scale-125"
+              />
+            </div>
             <h1 className="text-2xl font-bold text-slate-900 text-center">
               Sign In to TalentBridge
             </h1>
