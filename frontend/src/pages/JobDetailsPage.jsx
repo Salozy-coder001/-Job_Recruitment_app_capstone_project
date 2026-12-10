@@ -8,10 +8,12 @@ import {
   Check,
   CheckCircle2,
   EyeOff,
+  FileText,
   Loader2,
   MapPin,
   ShieldCheck,
   Star,
+  Upload,
   X,
 } from "lucide-react";
 
@@ -23,6 +25,8 @@ export function JobDetailsPage() {
   const [job, setJob] = useState(null);
   const [loading, setLoading] = useState(true);
   const [coverLetter, setCoverLetter] = useState("");
+  const [coverFileName, setCoverFileName] = useState("");
+  const [resumeFile, setResumeFile] = useState(null);
   const [anonymousMode, setAnonymousMode] = useState(false);
   const [applying, setApplying] = useState(false);
   const [message, setMessage] = useState(null);
@@ -42,6 +46,20 @@ export function JobDetailsPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
+  async function handleCoverLetterFile(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCoverFileName(file.name);
+    try {
+      const text = await file.text();
+      if (text.trim()) {
+        setCoverLetter(text.trim().slice(0, 5000));
+      }
+    } catch {
+      setCoverLetter((prev) => prev || `Attached cover letter file: ${file.name}`);
+    }
+  }
+
   async function handleApply(e) {
     e.preventDefault();
     if (!user) {
@@ -51,9 +69,26 @@ export function JobDetailsPage() {
     setApplying(true);
     setError(null);
     try {
+      let uploadedResumeId = undefined;
+      if (resumeFile) {
+        const fd = new FormData();
+        fd.append("file", resumeFile);
+        fd.append("targetRole", job.title);
+        const up = await apiRequest("/api/resume/upload", {
+          method: "POST",
+          body: fd,
+        });
+        uploadedResumeId = up.resume?.id;
+      }
+
       await apiRequest("/api/applications", {
         method: "POST",
-        body: JSON.stringify({ jobId: job.id, coverLetter, anonymousMode }),
+        body: JSON.stringify({
+          jobId: job.id,
+          coverLetter,
+          resumeId: uploadedResumeId,
+          anonymousMode,
+        }),
       });
       setJob((prev) => ({ ...prev, alreadyApplied: true }));
       setMessage("Application submitted! Track your progress live in Application Tracker.");
@@ -344,13 +379,50 @@ export function JobDetailsPage() {
                   </p>
                 ) : (
                   <form onSubmit={handleApply} className="space-y-3">
-                    <textarea
-                      rows={4}
-                      value={coverLetter}
-                      onChange={(e) => setCoverLetter(e.target.value)}
-                      placeholder="Short cover note explaining why you're a strong fit..."
-                      className="w-full rounded-xl border border-slate-300 p-3 text-xs focus:border-[#464feb] focus:outline-none"
-                    />
+                    <div>
+                      <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                        Upload Resume / CV (optional — defaults to profile CV)
+                      </label>
+                      <label className="flex items-center justify-between gap-2 rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3 py-2 text-xs text-slate-600 cursor-pointer hover:border-[#464feb]">
+                        <span className="inline-flex items-center gap-1.5 truncate">
+                          <Upload className="h-3.5 w-3.5 text-[#464feb] shrink-0" />
+                          <span className="truncate">
+                            {resumeFile ? resumeFile.name : "Choose .pdf, .txt, or .md resume"}
+                          </span>
+                        </span>
+                        <input
+                          type="file"
+                          accept=".pdf,.txt,.md,.doc,.docx"
+                          onChange={(e) => setResumeFile(e.target.files?.[0] || null)}
+                          className="sr-only"
+                        />
+                      </label>
+                    </div>
+
+                    <div>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-[11px] font-semibold text-slate-700">
+                          Cover Letter
+                        </label>
+                        <label className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#464feb] cursor-pointer hover:underline">
+                          <FileText className="h-3 w-3" />
+                          {coverFileName ? coverFileName : "Upload .txt/.md"}
+                          <input
+                            type="file"
+                            accept=".txt,.md"
+                            onChange={handleCoverLetterFile}
+                            className="sr-only"
+                          />
+                        </label>
+                      </div>
+                      <textarea
+                        rows={4}
+                        value={coverLetter}
+                        onChange={(e) => setCoverLetter(e.target.value)}
+                        placeholder="Write or upload your cover letter explaining why you're a strong fit..."
+                        className="w-full rounded-xl border border-slate-300 p-3 text-xs focus:border-[#464feb] focus:outline-none"
+                      />
+                    </div>
                     <label className="flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3 cursor-pointer text-xs">
                       <input
                         type="checkbox"

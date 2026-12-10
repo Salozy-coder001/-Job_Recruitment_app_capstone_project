@@ -109,7 +109,6 @@ export async function listJobs(req, res) {
       : {}),
     ...(jobType !== "ALL" ? { jobType: String(jobType) } : {}),
     ...(workMode !== "ALL" ? { workMode: String(workMode) } : {}),
-    ...(industry !== "ALL" ? { industry: String(industry) } : {}),
     ...(salaryMin ? { salaryMax: { gte: Number(salaryMin) } } : {}),
   };
 
@@ -153,6 +152,8 @@ export async function listJobs(req, res) {
 
   const searchLower = String(q).trim().toLowerCase();
   const locLower = String(location).trim().toLowerCase();
+  const industryLower =
+    industry && industry !== "ALL" ? String(industry).trim().toLowerCase() : "";
 
   let formatted = jobs
     .map((j) => formatJob(j, candidateInput, savedIds, appliedIds, req.user))
@@ -166,6 +167,13 @@ export async function listJobs(req, res) {
         return false;
       }
       if (locLower && !j.location.toLowerCase().includes(locLower)) {
+        return false;
+      }
+      if (
+        industryLower &&
+        !String(j.industry || "").toLowerCase().includes(industryLower) &&
+        !String(j.company?.industry || "").toLowerCase().includes(industryLower)
+      ) {
         return false;
       }
       return true;

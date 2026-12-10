@@ -25,6 +25,7 @@ export function JobsPage() {
   const [experienceLevel, setExperienceLevel] = useState("ALL");
   const [jobType, setJobType] = useState("ALL");
   const [workMode, setWorkMode] = useState("ALL");
+  const [industry, setIndustry] = useState("ALL");
   const [salaryMin, setSalaryMin] = useState("");
   const [sort, setSort] = useState("recommended");
   const [otherVendorsOnly, setOtherVendorsOnly] = useState(false);
@@ -38,6 +39,7 @@ export function JobsPage() {
       if (experienceLevel !== "ALL") params.set("experienceLevel", experienceLevel);
       if (jobType !== "ALL") params.set("jobType", jobType);
       if (workMode !== "ALL") params.set("workMode", workMode);
+      if (industry !== "ALL") params.set("industry", industry);
       if (salaryMin) params.set("salaryMin", salaryMin);
       if (otherVendorsOnly) params.set("otherVendorsOnly", "true");
       params.set("sort", sort);
@@ -47,7 +49,7 @@ export function JobsPage() {
     } finally {
       setLoading(false);
     }
-  }, [q, location, experienceLevel, jobType, workMode, salaryMin, sort, otherVendorsOnly]);
+  }, [q, location, experienceLevel, jobType, workMode, industry, salaryMin, sort, otherVendorsOnly]);
 
   useEffect(() => {
     loadJobs();
@@ -142,12 +144,38 @@ export function JobsPage() {
               <option value="INTERNSHIP">Internship</option>
             </select>
 
+            <select
+              value={industry}
+              onChange={(e) => setIndustry(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs"
+            >
+              <option value="ALL">All Industries</option>
+              <option value="Software & Cloud AI">Software &amp; Cloud AI</option>
+              <option value="Fintech & Payments">Fintech &amp; Payments</option>
+              <option value="HealthTech & Analytics">HealthTech &amp; Analytics</option>
+              <option value="Cybersecurity">Cybersecurity</option>
+              <option value="E-Commerce">E-Commerce</option>
+              <option value="Technology">Technology</option>
+            </select>
+
+            <select
+              value={salaryMin}
+              onChange={(e) => setSalaryMin(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs"
+            >
+              <option value="">Any Salary Range</option>
+              <option value="50000">$50,000+ / yr</option>
+              <option value="80000">$80,000+ / yr</option>
+              <option value="110000">$110,000+ / yr</option>
+              <option value="140000">$140,000+ / yr</option>
+            </select>
+
             <input
               type="number"
               value={salaryMin}
               onChange={(e) => setSalaryMin(e.target.value)}
-              placeholder="Min Salary ($)"
-              className="w-36 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs"
+              placeholder="Custom Min ($)"
+              className="w-32 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs"
             />
 
             {segments.vendor && (

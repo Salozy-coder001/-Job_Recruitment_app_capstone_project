@@ -180,39 +180,135 @@ export function AdminDashboardPage() {
               </div>
 
               <div className="grid gap-6 lg:grid-cols-2">
+                {/* 1. Users Growth */}
                 <div className="rounded-2xl border border-slate-200 bg-white p-6">
-                  <h3 className="text-sm font-bold text-slate-900 mb-4">
-                    Monthly Growth (Users &amp; Applications)
-                  </h3>
-                  <div className="flex items-end gap-4 h-44 pt-4">
-                    {analytics.monthlySeries.map((m) => (
-                      <div key={m.month} className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end">
-                        <span className="text-[11px] font-bold text-[#464feb]">
-                          {m.applications}
-                        </span>
-                        <div className="w-full flex gap-1 items-end h-full">
-                          <div
-                            className="flex-1 rounded-t-lg bg-[#464feb]"
-                            style={{ height: `${Math.min(100, m.applications)}%` }}
-                            title="Applications"
-                          />
-                          <div
-                            className="flex-1 rounded-t-lg bg-emerald-500"
-                            style={{ height: `${Math.min(100, m.users)}%` }}
-                            title="Users"
-                          />
-                        </div>
-                        <span className="text-xs font-semibold text-slate-600">
-                          {m.month}
-                        </span>
-                      </div>
-                    ))}
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Users Growth
+                    </h3>
+                    <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2.5 py-0.5">
+                      Monthly Signups
+                    </span>
                   </div>
+                  {(() => {
+                    const maxUsers = Math.max(
+                      1,
+                      ...analytics.monthlySeries.map((m) => m.users || 0)
+                    );
+                    return (
+                      <div className="flex items-end gap-4 h-44 pt-4">
+                        {analytics.monthlySeries.map((m) => (
+                          <div
+                            key={m.month}
+                            className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
+                          >
+                            <span className="text-[11px] font-bold text-emerald-700">
+                              {m.users}
+                            </span>
+                            <div className="w-full flex items-end h-full">
+                              <div
+                                className="w-full rounded-t-lg bg-emerald-500 transition-all"
+                                style={{
+                                  height: `${Math.max(12, Math.round((m.users / maxUsers) * 100))}%`,
+                                }}
+                                title={`${m.month}: ${m.users} users`}
+                              />
+                            </div>
+                            <span className="text-xs font-semibold text-slate-600">
+                              {m.month}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
                 </div>
 
+                {/* 2. Applications Per Month */}
+                <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                  <div className="flex items-center justify-between mb-4">
+                    <h3 className="text-sm font-bold text-slate-900">
+                      Applications Per Month
+                    </h3>
+                    <span className="text-[11px] font-semibold text-[#464feb] bg-indigo-50 border border-indigo-200 rounded-full px-2.5 py-0.5">
+                      Pipeline Volume
+                    </span>
+                  </div>
+                  {(() => {
+                    const maxApps = Math.max(
+                      1,
+                      ...analytics.monthlySeries.map((m) => m.applications || 0)
+                    );
+                    return (
+                      <div className="flex items-end gap-4 h-44 pt-4">
+                        {analytics.monthlySeries.map((m) => (
+                          <div
+                            key={m.month}
+                            className="flex-1 flex flex-col items-center gap-1.5 h-full justify-end"
+                          >
+                            <span className="text-[11px] font-bold text-[#464feb]">
+                              {m.applications}
+                            </span>
+                            <div className="w-full flex items-end h-full">
+                              <div
+                                className="w-full rounded-t-lg bg-[#464feb] transition-all"
+                                style={{
+                                  height: `${Math.max(12, Math.round((m.applications / maxApps) * 100))}%`,
+                                }}
+                                title={`${m.month}: ${m.applications} applications`}
+                              />
+                            </div>
+                            <span className="text-xs font-semibold text-slate-600">
+                              {m.month}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* 3. Top Industries */}
                 <div className="rounded-2xl border border-slate-200 bg-white p-6">
                   <h3 className="text-sm font-bold text-slate-900 mb-4">
-                    Most Applied Jobs &amp; Top Industries
+                    Top Industries
+                  </h3>
+                  {(() => {
+                    const list = analytics.topIndustries || [];
+                    const maxInd = Math.max(1, ...list.map((i) => i.count || 0));
+                    return list.length === 0 ? (
+                      <p className="text-xs text-slate-500">No industry data yet.</p>
+                    ) : (
+                      <div className="space-y-3">
+                        {list.map((item) => (
+                          <div key={item.industry} className="space-y-1 text-xs">
+                            <div className="flex items-center justify-between">
+                              <span className="font-semibold text-slate-800">
+                                {item.industry}
+                              </span>
+                              <span className="font-bold text-slate-600">
+                                {item.count} {item.count === 1 ? "role" : "roles"}
+                              </span>
+                            </div>
+                            <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-100">
+                              <div
+                                className="h-full rounded-full bg-gradient-to-r from-[#464feb] to-indigo-400"
+                                style={{
+                                  width: `${Math.max(14, Math.round((item.count / maxInd) * 100))}%`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* 4. Most Applied Jobs */}
+                <div className="rounded-2xl border border-slate-200 bg-white p-6">
+                  <h3 className="text-sm font-bold text-slate-900 mb-4">
+                    Most Applied Jobs
                   </h3>
                   <div className="space-y-2.5">
                     {analytics.mostAppliedJobs.map((j) => (
