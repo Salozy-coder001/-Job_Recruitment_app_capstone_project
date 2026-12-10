@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Navbar } from "@/components/Navbar";
@@ -50,9 +51,18 @@ export default function LoginPage() {
       <Navbar />
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md space-y-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-8 shadow-lg shadow-slate-900/5">
             <div className="text-center mb-6">
-              <h1 className="text-2xl font-bold text-slate-900">
+              <div className="mx-auto mb-3 h-14 w-14 overflow-hidden rounded-2xl ring-1 ring-slate-900/10 shadow-xs">
+                <Image
+                  src="/brand-logo.jpg"
+                  alt="TalentBridge"
+                  width={56}
+                  height={56}
+                  className="h-full w-full object-cover object-[center_20%] scale-125"
+                />
+              </div>
+              <h1 className="text-2xl font-bold tracking-tight text-slate-950">
                 Sign in to TalentBridge
               </h1>
               <p className="mt-1 text-sm text-slate-600">
