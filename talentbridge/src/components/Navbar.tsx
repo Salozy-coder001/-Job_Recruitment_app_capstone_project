@@ -52,7 +52,7 @@ export function Navbar({ initialUser }: { initialUser?: NavUser | null }) {
     fetch("/api/auth/me")
       .then((res) => (res.ok ? res.json() : { user: null }))
       .then((data) => {
-        if (active && data.user) setUser(data.user);
+        if (active) setUser(data.user ?? null);
       })
       .catch(() => {});
     return () => {
