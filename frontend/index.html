@@ -10,6 +10,14 @@
     <meta name="mobile-web-app-capable" content="yes" />
     <link rel="icon" type="image/jpeg" href="/brand-logo.jpg" />
     <title>TalentBridge — AI-Powered Recruitment &amp; Career Ecosystem</title>
+    <script>
+      try {
+        if (localStorage.getItem("tb_theme") === "dark") {
+          document.documentElement.classList.add("dark");
+          document.documentElement.style.colorScheme = "dark";
+        }
+      } catch {}
+    </script>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
     <div id="root"></div>

@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
+import { useTheme } from "../context/ThemeContext";
 import { apiRequest } from "../services/api";
 import {
   Bell,
@@ -10,13 +11,16 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   Sparkles,
+  Sun,
   UserCircle,
   X,
 } from "lucide-react";
 
 export function Navbar() {
   const { user, segments, activeSegment, switchSegment, logout, refreshUser } = useAuth();
+  const { isDark, toggleTheme } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const [notifOpen, setNotifOpen] = useState(false);
@@ -59,8 +63,8 @@ export function Navbar() {
   }
 
   const publicLinks = [
-    { to: "/jobs", label: "Browse Jobs" },
     { to: "/about", label: "About" },
+    { to: "/jobs", label: "Browse Jobs" },
     { to: "/seeker/resume", label: "ATS Analyzer" },
   ];
 
@@ -215,6 +219,26 @@ export function Navbar() {
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}
+            title={isDark ? "Switch to Light Mode" : "Switch to Dark Mode"}
+            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors"
+          >
+            {isDark ? (
+              <>
+                <Sun className="h-4 w-4 text-amber-400" />
+                <span className="hidden lg:inline">Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="h-4 w-4 text-slate-600" />
+                <span className="hidden lg:inline">Dark</span>
+              </>
+            )}
+          </button>
+
           {user ? (
             <>
               <div className="relative">
