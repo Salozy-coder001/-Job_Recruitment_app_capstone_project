@@ -101,6 +101,23 @@ try {
   assert.equal(ats.status, 200);
   assert.equal(typeof ats.data.analysis.score, "number");
 
+  // 6. Serverless cold-start JWT re-hydration check
+  const { signToken } = await import("../src/middleware/auth.js");
+  const coldToken = signToken({
+    id: `cold_${Date.now()}`,
+    email: `cold-${Date.now()}@example.com`,
+    role: "JOB_SEEKER",
+    name: "Cold Start Seeker",
+    isCustomer: true,
+    isVendor: false,
+    activeSegment: "CUSTOMER",
+  });
+  const coldProfile = await jsonFetch("/api/users/profile", {
+    headers: { Authorization: `Bearer ${coldToken}` },
+  });
+  assert.equal(coldProfile.status, 200);
+  assert.equal(coldProfile.data.user.name, "Cold Start Seeker");
+
   console.log("TALENTBRIDGE_SMOKE_TESTS_PASSED");
 } finally {
   server.close();

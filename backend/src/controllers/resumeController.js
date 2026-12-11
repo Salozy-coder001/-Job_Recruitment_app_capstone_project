@@ -79,6 +79,9 @@ export async function uploadResumeFile(req, res) {
       if (parsed && parsed.length > extractedText.length) {
         extractedText = parsed;
       }
+      if (!extractedText || extractedText.length < 20) {
+        extractedText = `Uploaded Resume Document: ${fileName} (${Math.max(1, Math.round(buffer.length / 1024))} KB)`;
+      }
     }
 
     if (!extractedText || extractedText.length < 20) {

@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import { config } from "../config/env.js";
 import { prisma } from "../config/prisma.js";
+import { slugify } from "../utils/helpers.js";
 
 export function getUserSegments(user) {
   if (!user) {
@@ -38,12 +39,22 @@ export function signToken(user) {
       email: user.email,
       role: user.role,
       name: user.name,
+      companyName: user.companyProfile?.name || null,
       segments: { customer: segments.customer, vendor: segments.vendor },
     },
     config.jwtSecret,
     { expiresIn: "7d" }
   );
 }
+
+const USER_RELATIONS = {
+  companyProfile: true,
+  jobSeekerProfile: {
+    include: {
+      userSkills: { include: { skill: true } },
+    },
+  },
+};
 
 export async function optionalAuth(req, _res, next) {
   try {
@@ -56,17 +67,72 @@ export async function optionalAuth(req, _res, next) {
       return next();
     }
     const decoded = jwt.verify(token, config.jwtSecret);
-    const user = await prisma.user.findUnique({
+    let user = await prisma.user.findUnique({
       where: { id: decoded.userId },
-      include: {
-        companyProfile: true,
-        jobSeekerProfile: {
-          include: {
-            userSkills: { include: { skill: true } },
-          },
-        },
-      },
+      include: USER_RELATIONS,
     });
+
+    if (!user && decoded.email) {
+      user = await prisma.user.findUnique({
+        where: { email: String(decoded.email).toLowerCase() },
+        include: USER_RELATIONS,
+      });
+    }
+
+    // Re-hydrate a validly signed JWT user if a fresh serverless SQLite /tmp container does not yet have them
+    if (!user && decoded.email) {
+      const normalizedEmail = String(decoded.email).toLowerCase();
+      const isVendor = Boolean(decoded.segments?.vendor || decoded.role === "EMPLOYER");
+      const isCustomer = Boolean(
+        decoded.segments?.customer ?? (decoded.role !== "ADMIN")
+      );
+      const activeSegment =
+        decoded.role === "ADMIN" ? "ADMIN" : isVendor ? "VENDOR" : "CUSTOMER";
+      const safeSlug = `${slugify(decoded.name || "talent") || "talent"}-${String(
+        decoded.userId || Date.now()
+      ).slice(-5)}`;
+
+      user = await prisma.user.upsert({
+        where: { email: normalizedEmail },
+        update: {},
+        create: {
+          id: decoded.userId,
+          name: decoded.name || "TalentBridge User",
+          email: normalizedEmail,
+          passwordHash: "$2a$10$rehydratedsessionplaceholder00000000000000000000000000",
+          role: decoded.role || "JOB_SEEKER",
+          isCustomer,
+          isVendor,
+          activeSegment,
+          status: "ACTIVE",
+          emailVerified: true,
+          ...(isCustomer
+            ? {
+                jobSeekerProfile: {
+                  create: {
+                    headline: "Software & Tech Professional",
+                    currentLevel: "Junior Developer",
+                    targetLevel: "Full Stack Developer",
+                    portfolioSlug: safeSlug,
+                  },
+                },
+              }
+            : {}),
+          ...(isVendor
+            ? {
+                companyProfile: {
+                  create: {
+                    name: decoded.companyName || `${decoded.name || "Partner"} Co.`,
+                    verificationStatus: "PENDING",
+                  },
+                },
+              }
+            : {}),
+        },
+        include: USER_RELATIONS,
+      });
+    }
+
     if (!user || user.status === "SUSPENDED") {
       req.user = null;
       return next();

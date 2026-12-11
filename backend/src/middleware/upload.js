@@ -44,8 +44,14 @@ export const uploadResume = multer({
   storage: makeStorage("resumes"),
   limits: { fileSize: 10 * 1024 * 1024 },
   fileFilter: makeFileFilter(
-    [".pdf", ".txt", ".md"],
-    ["application/pdf", "text/plain", "text/markdown"],
+    [".pdf", ".txt", ".md", ".doc", ".docx"],
+    [
+      "application/pdf",
+      "text/plain",
+      "text/markdown",
+      "application/msword",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    ],
     "resume"
   ),
 });

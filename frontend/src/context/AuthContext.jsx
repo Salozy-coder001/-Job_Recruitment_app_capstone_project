@@ -43,6 +43,9 @@ export function AuthProvider({ children }) {
 
   useEffect(() => {
     refreshUser();
+    const handleUnauth = () => setUser(null);
+    window.addEventListener("tb:unauthorized", handleUnauth);
+    return () => window.removeEventListener("tb:unauthorized", handleUnauth);
   }, [refreshUser]);
 
   async function login(email, password, portal) {

@@ -25,6 +25,11 @@ export async function apiRequest(path, options = {}) {
   const data = isJson ? await res.json() : await res.text();
 
   if (!res.ok) {
+    if (res.status === 401 && token) {
+      setToken(null);
+      window.dispatchEvent(new Event("tb:unauthorized"));
+      throw new Error("Your session expired. Please sign in again.");
+    }
     throw new Error(data?.error || `Request failed (${res.status})`);
   }
   return data;
