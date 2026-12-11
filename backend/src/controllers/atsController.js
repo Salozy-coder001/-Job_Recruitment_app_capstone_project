@@ -1,17 +1,37 @@
+import fs from "fs";
 import { prisma } from "../config/prisma.js";
 import { getUserSegments } from "../middleware/auth.js";
-import { analyzeResume, normalizeSkillList } from "../services/aiService.js";
+import {
+  analyzeResume,
+  extractTextFromBuffer,
+  normalizeSkillList,
+} from "../services/aiService.js";
 import { safeJsonParse, slugify } from "../utils/helpers.js";
 
 export async function analyzeAts(req, res) {
   try {
-    const {
-      resumeText = "",
-      targetRole = "Full Stack Developer",
-      saveToProfile = true,
-    } = req.body;
+    const targetRole = String(req.body.targetRole || "Full Stack Developer");
+    const saveToProfile = req.body.saveToProfile !== false;
+    let resumeText = String(req.body.resumeText || "").trim();
 
-    if (!String(resumeText).trim() || String(resumeText).trim().length < 20) {
+    if (req.file) {
+      const buffer = fs.readFileSync(req.file.path);
+      const parsed = extractTextFromBuffer(buffer, req.file.originalname);
+      try {
+        fs.unlinkSync(req.file.path);
+      } catch {
+        // ignore cleanup error
+      }
+      if (!parsed || parsed.length < 20) {
+        return res.status(400).json({
+          error:
+            "Could not extract readable text from this file (scanned image PDF or unsupported binary). Please upload a text-selectable PDF, .docx, or .txt/.md file, or paste your CV text below.",
+        });
+      }
+      resumeText = parsed;
+    }
+
+    if (!resumeText || resumeText.length < 20) {
       return res.status(400).json({
         error: "Please provide at least 20 characters of resume text.",
       });
@@ -80,7 +100,7 @@ export async function analyzeAts(req, res) {
       }
     }
 
-    return res.json({ analysis });
+    return res.json({ analysis, extractedText: resumeText });
   } catch (err) {
     console.error("ATS analyze error:", err);
     return res.status(500).json({ error: "Failed to analyze resume." });

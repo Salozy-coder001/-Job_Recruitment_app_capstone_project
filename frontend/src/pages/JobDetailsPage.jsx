@@ -74,6 +74,7 @@ export function JobDetailsPage() {
         const fd = new FormData();
         fd.append("file", resumeFile);
         fd.append("targetRole", job.title);
+        fd.append("allowFallback", "true");
         const up = await apiRequest("/api/resume/upload", {
           method: "POST",
           body: fd,

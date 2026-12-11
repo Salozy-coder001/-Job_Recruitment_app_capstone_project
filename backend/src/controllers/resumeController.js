@@ -67,7 +67,8 @@ function sendResumeResponse(res, resume, downloadName) {
 export async function uploadResumeFile(req, res) {
   try {
     const targetRole = String(req.body.targetRole || "Full Stack Developer");
-    let extractedText = String(req.body.resumeText || "").trim();
+    const allowFallback = String(req.body.allowFallback || "") === "true";
+    let extractedText = "";
     let fileName = "Pasted_Resume.txt";
     let fileUrl = null;
 
@@ -76,19 +77,26 @@ export async function uploadResumeFile(req, res) {
       fileUrl = `/uploads/resumes/${req.file.filename}`;
       const buffer = fs.readFileSync(req.file.path);
       const parsed = extractTextFromBuffer(buffer, fileName);
-      if (parsed && parsed.length > extractedText.length) {
+      if (parsed && parsed.length >= 20) {
         extractedText = parsed;
-      }
-      if (!extractedText || extractedText.length < 20) {
+      } else if (allowFallback) {
         extractedText = `Uploaded Resume Document: ${fileName} (${Math.max(1, Math.round(buffer.length / 1024))} KB)`;
+      } else {
+        removeFileIfExists(req.file?.path);
+        return res.status(400).json({
+          error:
+            "Could not extract readable text from this file (scanned image PDF or unsupported binary). Please upload a text-selectable PDF, .docx, or .txt/.md file, or paste your CV text below.",
+        });
       }
+    } else {
+      extractedText = String(req.body.resumeText || "").trim();
     }
 
     if (!extractedText || extractedText.length < 20) {
       removeFileIfExists(req.file?.path);
       return res.status(400).json({
         error:
-          "Could not extract readable text. Upload a .txt/.md/text-PDF file or paste your CV content.",
+          "Please upload a readable CV file (.pdf, .docx, .txt, .md) or paste at least 20 characters of resume text.",
       });
     }
 

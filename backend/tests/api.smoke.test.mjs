@@ -118,6 +118,37 @@ try {
   assert.equal(coldProfile.status, 200);
   assert.equal(coldProfile.data.user.name, "Cold Start Seeker");
 
+  // 7. FlateDecode compressed PDF text extraction & binary gibberish rejection
+  const zlib = await import("node:zlib");
+  const compressedStream = zlib.default.deflateSync(
+    Buffer.from("BT /F1 12 Tf 72 720 Td (Salome Senior React TypeScript Node.js PostgreSQL Developer) Tj ET", "latin1")
+  );
+  const compressedPdf = Buffer.concat([
+    Buffer.from("%PDF-1.4\n1 0 obj << /Length " + compressedStream.length + " >>\nstream\n", "latin1"),
+    compressedStream,
+    Buffer.from("\nendstream\nendobj\n%%EOF", "latin1"),
+  ]);
+  const pdfFd = new FormData();
+  pdfFd.append("file", new Blob([compressedPdf], { type: "application/pdf" }), "Compressed_CV.pdf");
+  pdfFd.append("targetRole", "Full Stack Developer");
+  const pdfAnalyzeRes = await fetch(`${baseUrl}/api/ats/analyze`, { method: "POST", body: pdfFd });
+  const pdfAnalyzeData = await pdfAnalyzeRes.json();
+  assert.equal(pdfAnalyzeRes.status, 200);
+  assert.ok(pdfAnalyzeData.extractedText.includes("React"));
+  assert.ok(pdfAnalyzeData.analysis.extractedSkills.includes("React"));
+  assert.equal(typeof pdfAnalyzeData.analysis.score, "number");
+
+  const scannedFd = new FormData();
+  scannedFd.append(
+    "file",
+    new Blob([Buffer.from("%PDF-1.4\nstream\nkqGM/ JP*%E_gc*=7JV<4.>N<QZZ43aUE3\nendstream", "latin1")], {
+      type: "application/pdf",
+    }),
+    "Scanned_Binary.pdf"
+  );
+  const scannedRes = await fetch(`${baseUrl}/api/ats/analyze`, { method: "POST", body: scannedFd });
+  assert.equal(scannedRes.status, 400);
+
   console.log("TALENTBRIDGE_SMOKE_TESTS_PASSED");
 } finally {
   server.close();

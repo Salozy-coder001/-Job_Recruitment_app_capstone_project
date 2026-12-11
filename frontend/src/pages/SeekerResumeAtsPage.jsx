@@ -49,8 +49,10 @@ export function SeekerResumeAtsPage() {
       apiRequest("/api/users/profile")
         .then((d) => {
           setResumes(d.resumes || []);
-          if (d.resumes?.[0]?.extractedText) {
-            setResumeText(d.resumes[0].extractedText);
+          const savedText = d.resumes?.[0]?.extractedText || "";
+          // Filter out previously corrupted raw-PDF stream saves if any
+          if (savedText && !savedText.includes("D:2026") && !savedText.includes("endstream")) {
+            setResumeText(savedText);
           }
         })
         .catch(() => {});
@@ -67,13 +69,17 @@ export function SeekerResumeAtsPage() {
         const fd = new FormData();
         fd.append("file", file);
         fd.append("targetRole", targetRole);
-        if (resumeText.trim()) fd.append("resumeText", resumeText.trim());
-        data = await apiRequest("/api/resume/upload", {
+        const endpoint = user ? "/api/resume/upload" : "/api/ats/analyze";
+        data = await apiRequest(endpoint, {
           method: "POST",
           body: fd,
         });
-        if (data.resume?.extractedText) setResumeText(data.resume.extractedText);
-        setResumes((prev) => [data.resume, ...prev]);
+        const nextText = data.resume?.extractedText || data.extractedText;
+        if (nextText) setResumeText(nextText);
+        if (data.resume) {
+          setResumes((prev) => [data.resume, ...prev]);
+        }
+        setFile(null);
       } else {
         data = await apiRequest("/api/ats/analyze", {
           method: "POST",
@@ -120,13 +126,16 @@ export function SeekerResumeAtsPage() {
 
           <label className="flex cursor-pointer flex-col items-center justify-center rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-center hover:border-[#464feb]">
             <Upload className="h-6 w-6 text-[#464feb] mb-1" />
-            <span className="text-xs font-semibold text-slate-800">
-              {file ? file.name : "Upload CV (.pdf, .txt, .md)"}
+            <span className="text-xs font-semibold text-slate-800 break-all">
+              {file ? file.name : "Upload CV (.pdf, .docx, .txt, .md)"}
             </span>
             <input
               type="file"
-              accept=".pdf,.txt,.md"
-              onChange={(e) => setFile(e.target.files?.[0] || null)}
+              accept=".pdf,.docx,.txt,.md"
+              onChange={(e) => {
+                setFile(e.target.files?.[0] || null);
+                setError(null);
+              }}
               className="hidden"
             />
           </label>
@@ -180,9 +189,9 @@ export function SeekerResumeAtsPage() {
                 {resumes.slice(0, 3).map((r) => (
                   <div
                     key={r.id}
-                    className="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 text-xs"
+                    className="flex items-center justify-between gap-2 rounded-lg bg-slate-50 px-3 py-2 text-xs"
                   >
-                    <span className="truncate font-medium text-slate-800">
+                    <span className="min-w-0 flex-1 truncate font-medium text-slate-800">
                       {r.fileName} ({r.atsScore ?? "—"}%)
                     </span>
                     <button
@@ -193,9 +202,9 @@ export function SeekerResumeAtsPage() {
                           r.fileName
                         )
                       }
-                      className="inline-flex items-center gap-1 font-semibold text-[#464feb] hover:underline"
+                      className="inline-flex shrink-0 whitespace-nowrap items-center gap-1 font-semibold text-[#464feb] hover:underline"
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      <Download className="h-3.5 w-3.5 shrink-0" />
                       Download
                     </button>
                   </div>

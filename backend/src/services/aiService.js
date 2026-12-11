@@ -1,3 +1,5 @@
+import zlib from "zlib";
+
 const EDUCATION_RANKS = {
   HIGH_SCHOOL: 1,
   ASSOCIATE: 2,
@@ -295,28 +297,271 @@ export function extractSkillsFromText(text) {
   return Array.from(found);
 }
 
+function decodeXmlEntities(str) {
+  return str
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&#39;/g, "'");
+}
+
+function isReadableCvText(text) {
+  const s = String(text || "").trim();
+  if (s.length < 20) return false;
+  const words = s.match(/[A-Za-z]{2,}/g) || [];
+  if (words.length < 4) return false;
+  const weirdChars = (s.match(/[^A-Za-z0-9\s.,;:'"!?()\[\]/\\@#$%&*+\-_=–—|•\n\r]/g) || []).length;
+  if (weirdChars / s.length > 0.12) return false;
+  const vowelWords = words.filter((w) => /[aeiouAEIOU]/.test(w));
+  return vowelWords.length / words.length >= 0.45;
+}
+
+function extractDocxTextFromBuffer(buffer) {
+  let offset = 0;
+  while (offset + 30 < buffer.length) {
+    if (
+      buffer[offset] === 0x50 &&
+      buffer[offset + 1] === 0x4b &&
+      buffer[offset + 2] === 0x03 &&
+      buffer[offset + 3] === 0x04
+    ) {
+      const compressionMethod = buffer.readUInt16LE(offset + 8);
+      const compressedSize = buffer.readUInt32LE(offset + 18);
+      const fileNameLen = buffer.readUInt16LE(offset + 26);
+      const extraLen = buffer.readUInt16LE(offset + 28);
+      const nameStart = offset + 30;
+      const fileName = buffer.toString("utf-8", nameStart, nameStart + fileNameLen);
+      const dataStart = nameStart + fileNameLen + extraLen;
+      if (fileName === "word/document.xml" && compressedSize > 0 && dataStart + compressedSize <= buffer.length) {
+        const compressedData = buffer.subarray(dataStart, dataStart + compressedSize);
+        let xml = "";
+        if (compressionMethod === 0) {
+          xml = compressedData.toString("utf-8");
+        } else if (compressionMethod === 8) {
+          xml = zlib.inflateRawSync(compressedData).toString("utf-8");
+        }
+        return decodeXmlEntities(
+          xml
+            .replace(/<\/w:p>/g, "\n")
+            .replace(/<w:br\s*\/?>/g, "\n")
+            .replace(/<w:tab\s*\/?>/g, " ")
+            .replace(/<[^>]+>/g, " ")
+        )
+          .replace(/[ \t]+/g, " ")
+          .replace(/\n\s+/g, "\n")
+          .trim()
+          .slice(0, 12000);
+      }
+      offset = dataStart + Math.max(0, compressedSize);
+    } else {
+      offset++;
+    }
+  }
+  return "";
+}
+
+function parseToUnicodeCMap(text, cmap) {
+  const decodeHexToUnicode = (hex) => {
+    const clean = hex.replace(/\s+/g, "");
+    let out = "";
+    for (let i = 0; i + 3 < clean.length; i += 4) {
+      out += String.fromCharCode(parseInt(clean.slice(i, i + 4), 16));
+    }
+    return out || (clean.length === 2 ? String.fromCharCode(parseInt(clean, 16)) : "");
+  };
+
+  const bfcharRegex = /beginbfchar([\s\S]*?)endbfchar/g;
+  let m;
+  while ((m = bfcharRegex.exec(text)) !== null) {
+    const pairRegex = /<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/g;
+    let p;
+    while ((p = pairRegex.exec(m[1])) !== null) {
+      cmap.set(p[1].toUpperCase(), decodeHexToUnicode(p[2]));
+    }
+  }
+
+  const bfrangeRegex = /beginbfrange([\s\S]*?)endbfrange/g;
+  while ((m = bfrangeRegex.exec(text)) !== null) {
+    const lines = m[1].split(/\r?\n/);
+    for (const line of lines) {
+      const simple = line.match(/<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>\s*<([0-9a-fA-F]+)>/);
+      if (simple) {
+        const start = parseInt(simple[1], 16);
+        const end = parseInt(simple[2], 16);
+        const dstStart = parseInt(simple[3], 16);
+        const keyLen = simple[1].length;
+        for (let code = start; code <= end && code - start < 512; code++) {
+          const hexKey = code.toString(16).toUpperCase().padStart(keyLen, "0");
+          cmap.set(hexKey, String.fromCharCode(dstStart + (code - start)));
+        }
+      }
+    }
+  }
+}
+
+function decodePdfLiteral(str) {
+  return str
+    .replace(/\\([0-7]{1,3})/g, (_, oct) => String.fromCharCode(parseInt(oct, 8)))
+    .replace(/\\n/g, "\n")
+    .replace(/\\r/g, " ")
+    .replace(/\\t/g, " ")
+    .replace(/\\\(/g, "(")
+    .replace(/\\\)/g, ")")
+    .replace(/\\\\/g, "\\");
+}
+
+function decodePdfHex(hex, cmap) {
+  const clean = hex.replace(/\s+/g, "").toUpperCase();
+  if (!clean) return "";
+  if (cmap.size > 0) {
+    for (const step of [4, 2]) {
+      if (clean.length % step === 0) {
+        let mapped = "";
+        let hits = 0;
+        for (let i = 0; i < clean.length; i += step) {
+          const chunk = clean.slice(i, i + step);
+          if (cmap.has(chunk)) {
+            mapped += cmap.get(chunk);
+            hits++;
+          }
+        }
+        if (hits > 0 && hits >= (clean.length / step) * 0.4) {
+          return mapped;
+        }
+      }
+    }
+  }
+  if (clean.startsWith("FEFF") && clean.length >= 8) {
+    let u16 = "";
+    for (let i = 4; i + 3 < clean.length; i += 4) {
+      u16 += String.fromCharCode(parseInt(clean.slice(i, i + 4), 16));
+    }
+    return u16;
+  }
+  let ascii = "";
+  for (let i = 0; i + 1 < clean.length; i += 2) {
+    const code = parseInt(clean.slice(i, i + 2), 16);
+    if (code >= 32 && code <= 126) ascii += String.fromCharCode(code);
+  }
+  return ascii;
+}
+
+function extractTextOperators(content, cmap) {
+  const chunks = [];
+  const btBlocks = content.match(/BT[\s\S]*?ET/g) || [content];
+  for (const block of btBlocks) {
+    const tokenRegex = /\[([\s\S]*?)\]\s*TJ|(\((?:\\.|[^\\()])*\)|<([0-9a-fA-F\s]+)>)\s*(?:Tj|'|")/g;
+    let tm;
+    while ((tm = tokenRegex.exec(block)) !== null) {
+      if (tm[1] !== undefined) {
+        let line = "";
+        const itemRegex = /\(((?:\\.|[^\\()])*)\)|<([0-9a-fA-F\s]+)>|(-?\d+(?:\.\d+)?)/g;
+        let im;
+        while ((im = itemRegex.exec(tm[1])) !== null) {
+          if (im[1] !== undefined) line += decodePdfLiteral(im[1]);
+          else if (im[2] !== undefined) line += decodePdfHex(im[2], cmap);
+          else if (im[3] !== undefined && Number(im[3]) < -120) line += " ";
+        }
+        if (line.trim()) chunks.push(line.trim());
+      } else if (tm[2]?.startsWith("(")) {
+        const val = decodePdfLiteral(tm[2].slice(1, -1));
+        if (val.trim()) chunks.push(val.trim());
+      } else if (tm[3] !== undefined) {
+        const val = decodePdfHex(tm[3], cmap);
+        if (val.trim()) chunks.push(val.trim());
+      }
+    }
+  }
+  return chunks.join(" ");
+}
+
+function extractPdfTextFromBuffer(buffer) {
+  const latin = buffer.toString("latin1");
+  const streams = [];
+  let cursor = 0;
+
+  while (cursor < latin.length) {
+    const sIdx = latin.indexOf("stream", cursor);
+    if (sIdx === -1) break;
+    let dataStart = sIdx + 6;
+    if (latin[dataStart] === "\r" && latin[dataStart + 1] === "\n") dataStart += 2;
+    else if (latin[dataStart] === "\n" || latin[dataStart] === "\r") dataStart += 1;
+
+    const eIdx = latin.indexOf("endstream", dataStart);
+    if (eIdx === -1) break;
+    let dataEnd = eIdx;
+    while (dataEnd > dataStart && (latin[dataEnd - 1] === "\n" || latin[dataEnd - 1] === "\r")) {
+      dataEnd--;
+    }
+
+    const slice = buffer.subarray(dataStart, dataEnd);
+    let textStream = "";
+    try {
+      textStream = zlib.inflateSync(slice).toString("latin1");
+    } catch {
+      try {
+        textStream = zlib.inflateRawSync(slice).toString("latin1");
+      } catch {
+        textStream = slice.toString("latin1");
+      }
+    }
+    if (textStream) streams.push(textStream);
+    cursor = eIdx + 9;
+  }
+
+  const cmap = new Map();
+  for (const st of streams) {
+    if (st.includes("beginbfchar") || st.includes("beginbfrange")) {
+      parseToUnicodeCMap(st, cmap);
+    }
+  }
+  if (latin.includes("beginbfchar") || latin.includes("beginbfrange")) {
+    parseToUnicodeCMap(latin, cmap);
+  }
+
+  const extractedParts = [];
+  for (const st of streams) {
+    if (st.includes("BT") || st.includes("Tj") || st.includes("TJ")) {
+      const part = extractTextOperators(st, cmap);
+      if (part) extractedParts.push(part);
+    }
+  }
+
+  if (extractedParts.length === 0) {
+    const topLevel = extractTextOperators(latin, cmap);
+    if (topLevel) extractedParts.push(topLevel);
+  }
+
+  const combined = extractedParts.join("\n").replace(/[ \t]+/g, " ").trim().slice(0, 12000);
+  return isReadableCvText(combined) ? combined : "";
+}
+
 export function extractTextFromBuffer(buffer, fileName) {
   const lower = String(fileName || "").toLowerCase();
   if (lower.endsWith(".txt") || lower.endsWith(".md")) {
-    return buffer.toString("utf-8");
+    return buffer.toString("utf-8").trim().slice(0, 12000);
   }
-  const raw = buffer.toString("latin1");
-  const matches = raw.match(/\(([^()\\]{2,120})\)/g);
-  if (matches && matches.length > 5) {
-    const cleaned = matches
-      .map((m) => m.slice(1, -1).replace(/\\[nrt]/g, " "))
-      .filter((s) => /[a-zA-Z0-9]/.test(s))
-      .join(" ")
-      .replace(/\s+/g, " ")
-      .trim();
-    if (cleaned.length > 60) return cleaned;
+  if (lower.endsWith(".docx")) {
+    try {
+      const docxText = extractDocxTextFromBuffer(buffer);
+      if (isReadableCvText(docxText)) return docxText;
+    } catch {
+      // fall through cleanly
+    }
+    return "";
   }
-  return buffer
+  if (lower.endsWith(".pdf") || buffer.subarray(0, 4).toString("ascii") === "%PDF") {
+    return extractPdfTextFromBuffer(buffer);
+  }
+  const plain = buffer
     .toString("utf-8")
     .replace(/[^\x20-\x7E\n\r\t]/g, " ")
     .replace(/\s+/g, " ")
     .trim()
-    .slice(0, 6000);
+    .slice(0, 12000);
+  return isReadableCvText(plain) ? plain : "";
 }
 
 export function analyzeResume(
