@@ -186,49 +186,27 @@ export function HomePage() {
             {/* Platform Intelligence Showcase */}
             <div className="lg:col-span-5 space-y-4">
               <div className="overflow-hidden rounded-3xl border border-slate-200 bg-slate-950 text-white shadow-xl">
-                <div className="relative bg-gradient-to-br from-slate-900 via-[#1e1b4b] to-slate-950 p-6">
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <img
-                        src="/logo-mark.svg"
-                        alt="TalentBridge Emblem"
-                        className="h-12 w-12 rounded-2xl shadow-md"
-                      />
-                      <div>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-200 border border-white/15">
-                          TalentBridge Executive Suite
-                        </span>
-                        <p className="mt-1 text-base font-bold text-white">
-                          Full-Stack ATS &amp; Career Intelligence
-                        </p>
-                      </div>
+                <div className="relative h-60 sm:h-72 w-full overflow-hidden">
+                  <img
+                    src="/brand-logo.jpg"
+                    alt="TalentBridge Platform Showcase"
+                    className="h-full w-full object-cover object-[center_18%] scale-125"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/35 to-transparent" />
+                  <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-3">
+                    <div>
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-md px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-indigo-100 border border-white/15">
+                        TalentBridge Executive Suite
+                      </span>
+                      <p className="mt-1.5 text-base font-bold text-white">
+                        Full-Stack ATS &amp; Career Intelligence
+                      </p>
                     </div>
-                    <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/30 px-3 py-1.5 text-right shrink-0">
+                    <div className="rounded-xl bg-emerald-500/20 border border-emerald-400/30 px-2.5 py-1.5 text-right backdrop-blur-md shrink-0">
                       <p className="text-[10px] font-semibold uppercase text-emerald-200">
                         Match Engine
                       </p>
                       <p className="text-sm font-extrabold text-white">0–100 ATS</p>
-                    </div>
-                  </div>
-
-                  <div className="mt-5 grid grid-cols-2 gap-2.5 text-xs">
-                    <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                      <p className="text-[10px] uppercase tracking-wider text-indigo-200 font-semibold">
-                        Candidate Pipeline
-                      </p>
-                      <p className="mt-1 font-bold text-white">Real-Time Tracking</p>
-                      <p className="mt-0.5 text-[11px] text-slate-300">
-                        Applied → Shortlisted → Interview
-                      </p>
-                    </div>
-                    <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-                      <p className="text-[10px] uppercase tracking-wider text-emerald-200 font-semibold">
-                        Smart Ranking
-                      </p>
-                      <p className="mt-1 font-bold text-white">Skill &amp; CV Scoring</p>
-                      <p className="mt-0.5 text-[11px] text-slate-300">
-                        Instant gap detection &amp; roadmap
-                      </p>
                     </div>
                   </div>
                 </div>
