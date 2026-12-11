@@ -118,6 +118,16 @@ try {
   assert.equal(coldProfile.status, 200);
   assert.equal(coldProfile.data.user.name, "Cold Start Seeker");
 
+  // Profile avatar update & persistence check
+  const tinyPng = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+  const avatarSave = await jsonFetch("/api/users/profile", {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${coldToken}` },
+    body: JSON.stringify({ avatarUrl: tinyPng }),
+  });
+  assert.equal(avatarSave.status, 200);
+  assert.equal(avatarSave.data.user.avatarUrl, tinyPng);
+
   // 7. FlateDecode compressed PDF text extraction & binary gibberish rejection
   const zlib = await import("node:zlib");
   const compressedStream = zlib.default.deflateSync(

@@ -104,11 +104,11 @@ export function PortalLoginPage({ portal = "SEEKER" }) {
   const card = (
     <div className={`w-full max-w-md rounded-2xl border p-8 shadow-lg ${cfg.accent}`}>
       <div className="flex items-center justify-between mb-5">
-        <div className="h-12 w-12 overflow-hidden rounded-xl border border-indigo-200/40 shadow-sm">
+        <div className="h-12 w-12 overflow-hidden rounded-xl shadow-sm">
           <img
-            src="/brand-logo.jpg"
+            src="/logo-mark.svg"
             alt="TalentBridge"
-            className="h-full w-full object-cover object-[center_20%] scale-125"
+            className="h-full w-full object-cover"
           />
         </div>
         <span

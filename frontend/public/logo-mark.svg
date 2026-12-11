@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="tbBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#464FEB" />
+      <stop offset="100%" stop-color="#6366F1" />
+    </linearGradient>
+    <linearGradient id="tbArc" x1="12" y1="42" x2="52" y2="20" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#C7D2FE" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#tbBg)" />
+  <path d="M12 42C18 25 46 25 52 42" stroke="url(#tbArc)" stroke-width="5" stroke-linecap="round" />
+  <path d="M20 44V34M32 44V29M44 44V34" stroke="#E0E7FF" stroke-width="3.5" stroke-linecap="round" />
+  <circle cx="32" cy="18" r="5" fill="#FFFFFF" />
+</svg>

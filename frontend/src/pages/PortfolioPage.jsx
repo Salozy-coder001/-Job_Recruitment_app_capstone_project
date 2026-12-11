@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { MainLayout } from "../layouts/MainLayout";
+import { UserAvatar } from "../components/UserAvatar";
 import { apiRequest } from "../services/api";
 import { Award, Briefcase, Download, GraduationCap, Loader2, MapPin, Video } from "lucide-react";
 
@@ -31,18 +32,21 @@ export function PortfolioPage() {
           <div className="space-y-6">
             <div className="rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-[#464feb]">
-                    TalentBridge Verified Portfolio
-                  </span>
-                  <h1 className="mt-1 text-3xl font-extrabold text-slate-900">
-                    {portfolio.name}
-                  </h1>
-                  <p className="mt-1 text-base text-slate-600">{portfolio.headline}</p>
-                  <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-slate-500">
-                    <MapPin className="h-3.5 w-3.5" />
-                    {portfolio.location} · {portfolio.experienceYears} years experience
-                  </p>
+                <div className="flex items-start gap-4">
+                  <UserAvatar user={portfolio} size="xl" />
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-[#464feb]">
+                      TalentBridge Verified Portfolio
+                    </span>
+                    <h1 className="mt-1 text-3xl font-extrabold text-slate-900">
+                      {portfolio.name}
+                    </h1>
+                    <p className="mt-1 text-base text-slate-600">{portfolio.headline}</p>
+                    <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-slate-500">
+                      <MapPin className="h-3.5 w-3.5" />
+                      {portfolio.location} · {portfolio.experienceYears} years experience
+                    </p>
+                  </div>
                 </div>
 
                 {portfolio.resume && (

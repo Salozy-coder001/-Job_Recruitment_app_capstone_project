@@ -2,12 +2,13 @@ import React from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Building2, UserCircle } from "lucide-react";
 import { Navbar } from "../components/Navbar";
+import { UserAvatar } from "../components/UserAvatar";
 import { useAuth } from "../hooks/useAuth";
 
 export function DashboardLayout({ title, subtitle, navItems, segment, children }) {
   const location = useLocation();
   const navigate = useNavigate();
-  const { segments, switchSegment } = useAuth();
+  const { user, segments, switchSegment } = useAuth();
 
   const resolvedSegment =
     segment ||
@@ -75,9 +76,25 @@ export function DashboardLayout({ title, subtitle, navItems, segment, children }
         )}
 
         <div className="mb-5 sm:mb-6 flex flex-col gap-3 sm:gap-4 lg:flex-row lg:items-end lg:justify-between">
-          <div className="min-w-0">
-            <h1 className="text-xl sm:text-3xl font-bold text-slate-900 break-words">{title}</h1>
-            {subtitle && <p className="mt-1 text-xs sm:text-sm text-slate-600">{subtitle}</p>}
+          <div className="flex min-w-0 items-center gap-3.5">
+            {user && (
+              <Link
+                to={
+                  resolvedSegment === "VENDOR"
+                    ? "/employer/company"
+                    : resolvedSegment === "ADMIN"
+                      ? "/admin"
+                      : "/seeker/profile"
+                }
+                title="Update profile photo"
+              >
+                <UserAvatar user={user} size="lg" />
+              </Link>
+            )}
+            <div className="min-w-0">
+              <h1 className="text-xl sm:text-3xl font-bold text-slate-900 break-words">{title}</h1>
+              {subtitle && <p className="mt-1 text-xs sm:text-sm text-slate-600">{subtitle}</p>}
+            </div>
           </div>
           {navItems && navItems.length > 0 && (
             <nav className="tb-nav-scroller flex flex-wrap gap-1.5 rounded-xl border border-slate-200 bg-white p-1.5 shadow-2xs">

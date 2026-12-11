@@ -1,3 +1,4 @@
+import fs from "fs";
 import bcrypt from "bcryptjs";
 import { prisma } from "../config/prisma.js";
 import { getUserSegments } from "../middleware/auth.js";
@@ -25,11 +26,38 @@ export async function getProfile(req, res) {
 export async function updateProfile(req, res) {
   try {
     const body = req.body;
+    let nextAvatarUrl = undefined;
+
+    if (req.file) {
+      const buf = fs.readFileSync(req.file.path);
+      if (buf.length <= 400 * 1024) {
+        const mime = req.file.mimetype || "image/jpeg";
+        nextAvatarUrl = `data:${mime};base64,${buf.toString("base64")}`;
+        try {
+          fs.unlinkSync(req.file.path);
+        } catch {
+          // ignore cleanup failure
+        }
+      } else {
+        nextAvatarUrl = `/uploads/logos/${req.file.filename}`;
+      }
+    } else if (body.avatarUrl === null || body.avatarUrl === "") {
+      nextAvatarUrl = null;
+    } else if (
+      typeof body.avatarUrl === "string" &&
+      /^data:image\/(png|jpeg|jpg|webp|gif);base64,[A-Za-z0-9+/=]+$/.test(
+        body.avatarUrl
+      ) &&
+      body.avatarUrl.length <= 550000
+    ) {
+      nextAvatarUrl = body.avatarUrl;
+    }
+
     await prisma.user.update({
       where: { id: req.user.id },
       data: {
         ...(body.name !== undefined && { name: String(body.name).trim() }),
-        ...(req.file && { avatarUrl: `/uploads/logos/${req.file.filename}` }),
+        ...(nextAvatarUrl !== undefined && { avatarUrl: nextAvatarUrl }),
       },
     });
 

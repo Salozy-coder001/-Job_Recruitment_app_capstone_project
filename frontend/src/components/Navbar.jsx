@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { useTheme } from "../context/ThemeContext";
+import { UserAvatar } from "./UserAvatar";
 import { apiRequest } from "../services/api";
 import {
   Bell,
@@ -91,11 +92,11 @@ export function Navbar() {
       <div className="tb-header-bar mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6 lg:px-8">
         <div className="flex min-w-0 items-center gap-4 md:gap-8">
           <Link to="/" className="flex min-w-0 items-center gap-2 sm:gap-2.5 group">
-            <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-indigo-200/80 bg-slate-900 shadow-xs ring-2 ring-[#464feb]/15">
+            <div className="relative flex h-8 w-8 sm:h-9 sm:w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl shadow-xs">
               <img
-                src="/brand-logo.jpg"
+                src="/logo-mark.svg"
                 alt="TalentBridge Logo"
-                className="h-full w-full object-cover object-[center_20%] scale-125 transition-transform duration-300 group-hover:scale-130"
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
               />
             </div>
             <div className="min-w-0">
@@ -294,10 +295,31 @@ export function Navbar() {
                 )}
               </div>
 
-              <div className="hidden sm:flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5">
-                <div className="flex h-6 w-6 items-center justify-center rounded-full bg-[#464feb] text-xs font-bold text-white">
-                  {user.name.charAt(0).toUpperCase()}
-                </div>
+              <Link
+                to={
+                  segments.admin && currentViewSegment === "ADMIN"
+                    ? "/admin"
+                    : currentViewSegment === "VENDOR"
+                      ? "/employer/company"
+                      : "/seeker/profile"
+                }
+                title="Manage Profile Photo"
+                className="sm:hidden"
+              >
+                <UserAvatar user={user} size="sm" />
+              </Link>
+
+              <Link
+                to={
+                  segments.admin && currentViewSegment === "ADMIN"
+                    ? "/admin"
+                    : currentViewSegment === "VENDOR"
+                      ? "/employer/company"
+                      : "/seeker/profile"
+                }
+                className="hidden sm:flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 hover:border-[#464feb]"
+              >
+                <UserAvatar user={user} size="xs" />
                 <div className="text-left">
                   <p className="text-xs font-semibold text-slate-900 leading-tight">{user.name}</p>
                   <p className="text-[10px] font-medium text-slate-500 leading-tight">
@@ -308,7 +330,7 @@ export function Navbar() {
                         : "CANDIDATE MODE"}
                   </p>
                 </div>
-              </div>
+              </Link>
 
               <button
                 type="button"

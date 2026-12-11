@@ -299,6 +299,7 @@ export async function getPublicPortfolio(req, res) {
       portfolio: {
         slug: profile.portfolioSlug,
         name: profile.user.name,
+        avatarUrl: profile.user.avatarUrl,
         headline: profile.headline,
         location: profile.location,
         bio: profile.bio,
